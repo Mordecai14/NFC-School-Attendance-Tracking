@@ -1,0 +1,632 @@
+{
+  ".atl/.skill-registry.cache.json": {
+    "mtime": 1795748662.169185,
+    "seen": 1795755341.902462,
+    "ast_hash": "167f2bbe9b010fce8ee4b5fcde4ae45d",
+    "semantic_hash": "167f2bbe9b010fce8ee4b5fcde4ae45d"
+  },
+  ".vscode/extensions.json": {
+    "mtime": 1793158183.0841908,
+    "seen": 1795755341.902466,
+    "ast_hash": "b2354ba0225f5689d13651ec0fac0de0",
+    "semantic_hash": "b2354ba0225f5689d13651ec0fac0de0"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1793158183.0844836,
+    "seen": 1795755341.902467,
+    "ast_hash": "6b9302c1f72c315e90233c7539c48c9f",
+    "semantic_hash": "6b9302c1f72c315e90233c7539c48c9f"
+  },
+  "app.config.js": {
+    "mtime": 1794288493.9524746,
+    "seen": 1795755341.9024682,
+    "ast_hash": "57830a71696ebcafb95b0bd90bc741e1",
+    "semantic_hash": "57830a71696ebcafb95b0bd90bc741e1"
+  },
+  "app.json": {
+    "mtime": 1793329323.2744517,
+    "seen": 1795755341.9024692,
+    "ast_hash": "a19740bfb6cf36a84eec87f83fe55779",
+    "semantic_hash": "a19740bfb6cf36a84eec87f83fe55779"
+  },
+  "assets/expo.icon/icon.json": {
+    "mtime": 1793158183.086303,
+    "seen": 1795755341.9024692,
+    "ast_hash": "35cb915a0bebbebbe69cf7815e174462",
+    "semantic_hash": "35cb915a0bebbebbe69cf7815e174462"
+  },
+  "eslint.config.js": {
+    "mtime": 1794201962.464002,
+    "seen": 1795755341.9024699,
+    "ast_hash": "387fc4ea1d1fe7521a563bbe9d896132",
+    "semantic_hash": "387fc4ea1d1fe7521a563bbe9d896132"
+  },
+  "package.json": {
+    "mtime": 1794288176.684926,
+    "seen": 1795755341.9024699,
+    "ast_hash": "a303476f9d1783c3658a9afb4f317c4f",
+    "semantic_hash": "a303476f9d1783c3658a9afb4f317c4f"
+  },
+  "pnpm-workspace.yaml": {
+    "mtime": 1793158190.3368545,
+    "seen": 1795755341.9024708,
+    "ast_hash": "85c4d1c2f0b4871a722c7969f3021f79",
+    "semantic_hash": "85c4d1c2f0b4871a722c7969f3021f79"
+  },
+  "scripts/reset-project.js": {
+    "mtime": 1793158183.1003604,
+    "seen": 1795755341.9024708,
+    "ast_hash": "10e35b3a8bf96e45ddfc4a5dd2974fee",
+    "semantic_hash": "10e35b3a8bf96e45ddfc4a5dd2974fee"
+  },
+  "src/app/_layout.tsx": {
+    "mtime": 1794287768.0909846,
+    "seen": 1795755341.902472,
+    "ast_hash": "5874d7d707df066ecf049e586adb1200",
+    "semantic_hash": "5874d7d707df066ecf049e586adb1200"
+  },
+  "src/app/add.tsx": {
+    "mtime": 1794374093.9652994,
+    "seen": 1795755341.902472,
+    "ast_hash": "ed530bb44cdada3a075c74bc59cfc37c",
+    "semantic_hash": "ed530bb44cdada3a075c74bc59cfc37c"
+  },
+  "src/app/history.tsx": {
+    "mtime": 1794543755.2588017,
+    "seen": 1795755341.902473,
+    "ast_hash": "79b2e69184cc9c67925f3a9f010e62bc",
+    "semantic_hash": "79b2e69184cc9c67925f3a9f010e62bc"
+  },
+  "src/app/index.tsx": {
+    "mtime": 1794545657.737882,
+    "seen": 1795755341.902474,
+    "ast_hash": "8552abe9b386d96261f59a6343ef3e8b",
+    "semantic_hash": "8552abe9b386d96261f59a6343ef3e8b"
+  },
+  "src/components/animated-icon.tsx": {
+    "mtime": 1793158183.1013956,
+    "seen": 1795755341.902474,
+    "ast_hash": "46cea5b4aaa994fa61f8a3d1574b2ff8",
+    "semantic_hash": "46cea5b4aaa994fa61f8a3d1574b2ff8"
+  },
+  "src/components/animated-icon.web.tsx": {
+    "mtime": 1793158183.101568,
+    "seen": 1795755341.902475,
+    "ast_hash": "2defa175163e104a6e2232436fa77e30",
+    "semantic_hash": "2defa175163e104a6e2232436fa77e30"
+  },
+  "src/components/app-tabs.tsx": {
+    "mtime": 1793332379.285562,
+    "seen": 1795755341.902475,
+    "ast_hash": "f7f892c87b7f3ad1d464ef357f71bcf1",
+    "semantic_hash": "f7f892c87b7f3ad1d464ef357f71bcf1"
+  },
+  "src/components/app-tabs.web.tsx": {
+    "mtime": 1793333581.7016115,
+    "seen": 1795755341.902476,
+    "ast_hash": "c3a8831a658ee8152fba5ba978a78230",
+    "semantic_hash": "c3a8831a658ee8152fba5ba978a78230"
+  },
+  "src/components/external-link.tsx": {
+    "mtime": 1793158183.1020265,
+    "seen": 1795755341.902476,
+    "ast_hash": "a71bdc8e0bd55812a1e97662ade442d1",
+    "semantic_hash": "a71bdc8e0bd55812a1e97662ade442d1"
+  },
+  "src/components/hint-row.tsx": {
+    "mtime": 1793158183.1021876,
+    "seen": 1795755341.902477,
+    "ast_hash": "1ac80baf6b0a5c3d8c1ea371d5a0dbc5",
+    "semantic_hash": "1ac80baf6b0a5c3d8c1ea371d5a0dbc5"
+  },
+  "src/components/manual-search-modal.tsx": {
+    "mtime": 1794545657.737546,
+    "seen": 1795755341.902477,
+    "ast_hash": "100f54bd41d3c265e9bc98e5717c6e93",
+    "semantic_hash": "100f54bd41d3c265e9bc98e5717c6e93"
+  },
+  "src/components/themed-text.tsx": {
+    "mtime": 1793158183.1023436,
+    "seen": 1795755341.902478,
+    "ast_hash": "16bc38d5e896e66ccfade423f4e2c8d4",
+    "semantic_hash": "16bc38d5e896e66ccfade423f4e2c8d4"
+  },
+  "src/components/themed-view.tsx": {
+    "mtime": 1793158183.1025116,
+    "seen": 1795755341.902478,
+    "ast_hash": "f935dbbcf5a5067a417ea7b329727653",
+    "semantic_hash": "f935dbbcf5a5067a417ea7b329727653"
+  },
+  "src/components/ui/collapsible.tsx": {
+    "mtime": 1793158183.1027398,
+    "seen": 1795755341.9024792,
+    "ast_hash": "24105f00e6631a1cb1daeaef9d4aa808",
+    "semantic_hash": "24105f00e6631a1cb1daeaef9d4aa808"
+  },
+  "src/components/web-badge.tsx": {
+    "mtime": 1793158183.1029007,
+    "seen": 1795755341.90248,
+    "ast_hash": "6d02b3c146c2ed6a3d3b7b8764e17602",
+    "semantic_hash": "6d02b3c146c2ed6a3d3b7b8764e17602"
+  },
+  "src/constants/theme.ts": {
+    "mtime": 1793158183.1031158,
+    "seen": 1795755341.90248,
+    "ast_hash": "59c588e0bcb6e7f6cbc406b26683f84b",
+    "semantic_hash": "59c588e0bcb6e7f6cbc406b26683f84b"
+  },
+  "src/hooks/nfc-reader-state.ts": {
+    "mtime": 1794541567.860278,
+    "seen": 1795755341.9024808,
+    "ast_hash": "99a4acf7546227f228105b3fbbf5d8a7",
+    "semantic_hash": "99a4acf7546227f228105b3fbbf5d8a7"
+  },
+  "src/hooks/use-attendance-history.ts": {
+    "mtime": 1794543782.1786401,
+    "seen": 1795755341.9024808,
+    "ast_hash": "efe668ec2c4edc76cd81653226bfa786",
+    "semantic_hash": "efe668ec2c4edc76cd81653226bfa786"
+  },
+  "src/hooks/use-attendance-registration.ts": {
+    "mtime": 1794542458.824812,
+    "seen": 1795755341.902482,
+    "ast_hash": "94f0fb69a44da2448520c2fabe1c8c3d",
+    "semantic_hash": "94f0fb69a44da2448520c2fabe1c8c3d"
+  },
+  "src/hooks/use-attendance-scanner.ts": {
+    "mtime": 1794545254.7098117,
+    "seen": 1795755341.902482,
+    "ast_hash": "c015d9cd54027538c27c06bfafa60581",
+    "semantic_hash": "c015d9cd54027538c27c06bfafa60581"
+  },
+  "src/hooks/use-color-scheme.ts": {
+    "mtime": 1793158183.1034837,
+    "seen": 1795755341.902483,
+    "ast_hash": "6f3444fcb9c7013a839a7832be518831",
+    "semantic_hash": "6f3444fcb9c7013a839a7832be518831"
+  },
+  "src/hooks/use-color-scheme.web.ts": {
+    "mtime": 1793158183.103626,
+    "seen": 1795755341.902483,
+    "ast_hash": "071fbb9a1a05ffb8af4b7d3b1ffa72d6",
+    "semantic_hash": "071fbb9a1a05ffb8af4b7d3b1ffa72d6"
+  },
+  "src/hooks/use-development-login.ts": {
+    "mtime": 1794285684.2014856,
+    "seen": 1795755341.902484,
+    "ast_hash": "c81ae16265dabc026b86de8b02e6d57e",
+    "semantic_hash": "c81ae16265dabc026b86de8b02e6d57e"
+  },
+  "src/hooks/use-nfc-reader.ts": {
+    "mtime": 1794541567.8603787,
+    "seen": 1795755341.902485,
+    "ast_hash": "f15d0ca0d1a12265caf760164e1c315f",
+    "semantic_hash": "f15d0ca0d1a12265caf760164e1c315f"
+  },
+  "src/hooks/use-school-name.ts": {
+    "mtime": 1794544391.4759402,
+    "seen": 1795755341.902485,
+    "ast_hash": "38c535e42cec8fc6b376722f9144e9c9",
+    "semantic_hash": "38c535e42cec8fc6b376722f9144e9c9"
+  },
+  "src/hooks/use-student-registration.ts": {
+    "mtime": 1794373838.9513297,
+    "seen": 1795755341.902486,
+    "ast_hash": "d47037254cd612f6a2d1aaf95200a6f0",
+    "semantic_hash": "d47037254cd612f6a2d1aaf95200a6f0"
+  },
+  "src/hooks/use-student-search.ts": {
+    "mtime": 1794545657.7373564,
+    "seen": 1795755341.902486,
+    "ast_hash": "3139476cde39185da38e972d3650bea3",
+    "semantic_hash": "3139476cde39185da38e972d3650bea3"
+  },
+  "src/hooks/use-theme.ts": {
+    "mtime": 1793158183.103756,
+    "seen": 1795755341.902487,
+    "ast_hash": "907bdccebf681870205e269eb2cb1e89",
+    "semantic_hash": "907bdccebf681870205e269eb2cb1e89"
+  },
+  "src/services/attendance-history.ts": {
+    "mtime": 1794544094.5717719,
+    "seen": 1795755341.902487,
+    "ast_hash": "30a26c5013a71693a07d07d9132ace68",
+    "semantic_hash": "30a26c5013a71693a07d07d9132ace68"
+  },
+  "src/services/attendance-recorder.ts": {
+    "mtime": 1794545254.7091706,
+    "seen": 1795755341.902488,
+    "ast_hash": "f25c59f4e5e5af1603eeea3a6df988a5",
+    "semantic_hash": "f25c59f4e5e5af1603eeea3a6df988a5"
+  },
+  "src/services/attendance-scanner.ts": {
+    "mtime": 1794545254.7095723,
+    "seen": 1795755341.902488,
+    "ast_hash": "1dc1a3a40b6c7534e1c6bae5ed43b9ac",
+    "semantic_hash": "1dc1a3a40b6c7534e1c6bae5ed43b9ac"
+  },
+  "src/services/attendance-storage.ts": {
+    "mtime": 1794288286.9978955,
+    "seen": 1795755341.9024892,
+    "ast_hash": "ce6dc55be1f71489661e928130251502",
+    "semantic_hash": "ce6dc55be1f71489661e928130251502"
+  },
+  "src/services/attendance-storage.web.ts": {
+    "mtime": 1794288286.997989,
+    "seen": 1795755341.9024892,
+    "ast_hash": "4fffb75dc9501c7c55ce169f59673a88",
+    "semantic_hash": "4fffb75dc9501c7c55ce169f59673a88"
+  },
+  "src/services/attendance.ts": {
+    "mtime": 1794545254.7089324,
+    "seen": 1795755341.9024901,
+    "ast_hash": "0d55649674a1ad356bf0979ee01a0eae",
+    "semantic_hash": "0d55649674a1ad356bf0979ee01a0eae"
+  },
+  "src/services/bracelet-registration-check.ts": {
+    "mtime": 1794372872.0301201,
+    "seen": 1795755341.9024901,
+    "ast_hash": "e5ebdaec1ac56ab732da532e898632ea",
+    "semantic_hash": "e5ebdaec1ac56ab732da532e898632ea"
+  },
+  "src/services/development-auth.ts": {
+    "mtime": 1794285684.2010136,
+    "seen": 1795755341.9024909,
+    "ast_hash": "c099c91269a090b1a12614f2c0c2ed16",
+    "semantic_hash": "c099c91269a090b1a12614f2c0c2ed16"
+  },
+  "src/services/nfc-reader-session.ts": {
+    "mtime": 1794371063.6727147,
+    "seen": 1795755341.9024909,
+    "ast_hash": "e31233299f2b47c106036e8c4ce9e26c",
+    "semantic_hash": "e31233299f2b47c106036e8c4ce9e26c"
+  },
+  "src/services/school.ts": {
+    "mtime": 1794544391.473197,
+    "seen": 1795755341.9024918,
+    "ast_hash": "d0581e88e82d6b33a4e24de374c7a89d",
+    "semantic_hash": "d0581e88e82d6b33a4e24de374c7a89d"
+  },
+  "src/services/student-lookup.ts": {
+    "mtime": 1794288286.998242,
+    "seen": 1795755341.9024918,
+    "ast_hash": "00acff47d9fa2906d6914f31df11c105",
+    "semantic_hash": "00acff47d9fa2906d6914f31df11c105"
+  },
+  "src/services/student-registration-storage.ts": {
+    "mtime": 1794373753.5063496,
+    "seen": 1795755341.902493,
+    "ast_hash": "f1c70d80615ed823f412edf8c5b5db20",
+    "semantic_hash": "f1c70d80615ed823f412edf8c5b5db20"
+  },
+  "src/services/student-registration-storage.web.ts": {
+    "mtime": 1794373753.5065236,
+    "seen": 1795755341.902493,
+    "ast_hash": "c6e24724807977c6318fbbc8b4e8ac35",
+    "semantic_hash": "c6e24724807977c6318fbbc8b4e8ac35"
+  },
+  "src/services/student-registration.ts": {
+    "mtime": 1794374248.6344018,
+    "seen": 1795755341.902494,
+    "ast_hash": "1006b7d7063468b16406908b18a315d2",
+    "semantic_hash": "1006b7d7063468b16406908b18a315d2"
+  },
+  "src/services/student-search.ts": {
+    "mtime": 1794545657.7371647,
+    "seen": 1795755341.902494,
+    "ast_hash": "ef8b3fe7ba6dc32669664303809c73c3",
+    "semantic_hash": "ef8b3fe7ba6dc32669664303809c73c3"
+  },
+  "supabase/migrations/20261109054000_secure_school_bracelets.sql": {
+    "mtime": 1794202781.949981,
+    "seen": 1795755341.902495,
+    "ast_hash": "d3c746c68c5e042174a0e096b62f65da",
+    "semantic_hash": "d3c746c68c5e042174a0e096b62f65da"
+  },
+  "supabase/migrations/20261109060000_temporary_public_bracelet_lookup.sql": {
+    "mtime": 1794203530.9975135,
+    "seen": 1795755341.902495,
+    "ast_hash": "97641badcbe554d7e7801aee2a8c4124",
+    "semantic_hash": "97641badcbe554d7e7801aee2a8c4124"
+  },
+  "supabase/migrations/20261110040000_separate_school_access_tutors.sql": {
+    "mtime": 1794283576.2662027,
+    "seen": 1795755341.902496,
+    "ast_hash": "20fdfaa3d0e1d0aa0b9c609718c69dd3",
+    "semantic_hash": "20fdfaa3d0e1d0aa0b9c609718c69dd3"
+  },
+  "supabase/migrations/20261110060000_authenticated_student_lookup.sql": {
+    "mtime": 1794286534.1906276,
+    "seen": 1795755341.902496,
+    "ast_hash": "f699d603fd3031c4990eca0f1f89e072",
+    "semantic_hash": "f699d603fd3031c4990eca0f1f89e072"
+  },
+  "supabase/migrations/20261110070000_record_attendance.sql": {
+    "mtime": 1794288417.6841774,
+    "seen": 1795755341.902497,
+    "ast_hash": "af2b0acf13bc4d74e1f124da32070651",
+    "semantic_hash": "af2b0acf13bc4d74e1f124da32070651"
+  },
+  "supabase/migrations/20261110080000_bracelet_exists.sql": {
+    "mtime": 1794372872.029597,
+    "seen": 1795755341.902497,
+    "ast_hash": "88d969a75f34508b5b058fa11bf01913",
+    "semantic_hash": "88d969a75f34508b5b058fa11bf01913"
+  },
+  "supabase/migrations/20261110090000_register_student.sql": {
+    "mtime": 1794373691.7048645,
+    "seen": 1795755341.902498,
+    "ast_hash": "20cf374c0974f074bdebf0521f78d03b",
+    "semantic_hash": "20cf374c0974f074bdebf0521f78d03b"
+  },
+  "supabase/migrations/20261112080000_daily_attendance_rule.sql": {
+    "mtime": 1794542398.0703197,
+    "seen": 1795755341.902498,
+    "ast_hash": "5f0274be3229c49ff446e784e403a76a",
+    "semantic_hash": "5f0274be3229c49ff446e784e403a76a"
+  },
+  "supabase/migrations/20261112090000_manual_attendance.sql": {
+    "mtime": 1794545173.5082068,
+    "seen": 1795755341.902499,
+    "ast_hash": "9983e8db649ca875a3597ad00d3ce640",
+    "semantic_hash": "9983e8db649ca875a3597ad00d3ce640"
+  },
+  "supabase/tests/attendance.sql": {
+    "mtime": 1794545173.6070662,
+    "seen": 1795755341.9025002,
+    "ast_hash": "c73cf5d49bcb9b73faa4ac3dc1de06c4",
+    "semantic_hash": "c73cf5d49bcb9b73faa4ac3dc1de06c4"
+  },
+  "supabase/tests/authenticated_student_lookup.sql": {
+    "mtime": 1794286534.190896,
+    "seen": 1795755341.9025002,
+    "ast_hash": "23dc5be0c06e8eb528140ba38237f73b",
+    "semantic_hash": "23dc5be0c06e8eb528140ba38237f73b"
+  },
+  "supabase/tests/bracelet_exists.sql": {
+    "mtime": 1794372922.0409787,
+    "seen": 1795755341.902501,
+    "ast_hash": "abf5b0e54ea8d63cabb5a39241c750a8",
+    "semantic_hash": "abf5b0e54ea8d63cabb5a39241c750a8"
+  },
+  "supabase/tests/register_student.sql": {
+    "mtime": 1794373937.2947342,
+    "seen": 1795755341.902501,
+    "ast_hash": "0836f40f0323b693eb259087ccc6ff7a",
+    "semantic_hash": "0836f40f0323b693eb259087ccc6ff7a"
+  },
+  "supabase/tests/school_access_independent.sql": {
+    "mtime": 1794288417.6845317,
+    "seen": 1795755341.9025018,
+    "ast_hash": "cde2e7566cbcb01c75a13efe1c2f15fe",
+    "semantic_hash": "cde2e7566cbcb01c75a13efe1c2f15fe"
+  },
+  "supabase/tests/school_access_migration.sql": {
+    "mtime": 1794283576.2666519,
+    "seen": 1795755341.9025018,
+    "ast_hash": "f58657f7f97120b540f3e98383cc6cd7",
+    "semantic_hash": "f58657f7f97120b540f3e98383cc6cd7"
+  },
+  "supabase/tests/school_access_tutors.sql": {
+    "mtime": 1794288417.684358,
+    "seen": 1795755341.902503,
+    "ast_hash": "5a05bf5b628b61fbeb30976148404262",
+    "semantic_hash": "5a05bf5b628b61fbeb30976148404262"
+  },
+  "supabase/tests/school_bracelets.sql": {
+    "mtime": 1794282612.242092,
+    "seen": 1795755341.902503,
+    "ast_hash": "30417d0157b5f05e28ee2ab45f4094d9",
+    "semantic_hash": "30417d0157b5f05e28ee2ab45f4094d9"
+  },
+  "tests/app-config.test.mjs": {
+    "mtime": 1794289005.2764292,
+    "seen": 1795755341.902504,
+    "ast_hash": "2fbec1d941605af21cbfca8f061fb9dd",
+    "semantic_hash": "2fbec1d941605af21cbfca8f061fb9dd"
+  },
+  "tests/attendance-history.test.mjs": {
+    "mtime": 1794544094.6043289,
+    "seen": 1795755341.902504,
+    "ast_hash": "6afdfcafea1f58f9af9f279444d98625",
+    "semantic_hash": "6afdfcafea1f58f9af9f279444d98625"
+  },
+  "tests/attendance-scanner.test.mjs": {
+    "mtime": 1794545393.0974166,
+    "seen": 1795755341.902504,
+    "ast_hash": "32e6c32f6cf8c82977a0051cb0e9147e",
+    "semantic_hash": "32e6c32f6cf8c82977a0051cb0e9147e"
+  },
+  "tests/attendance.test.mjs": {
+    "mtime": 1794545393.0968435,
+    "seen": 1795755341.902505,
+    "ast_hash": "41492b01edc3a393d529d9fc638a964d",
+    "semantic_hash": "41492b01edc3a393d529d9fc638a964d"
+  },
+  "tests/bracelet-registration-check.test.mjs": {
+    "mtime": 1794372922.041379,
+    "seen": 1795755341.902505,
+    "ast_hash": "bbcd54901f02fea4f619ece790b5e719",
+    "semantic_hash": "bbcd54901f02fea4f619ece790b5e719"
+  },
+  "tests/development-auth.test.mjs": {
+    "mtime": 1794285684.202884,
+    "seen": 1795755341.9025059,
+    "ast_hash": "503ac6ed7e5b8b6a34463469979b6d66",
+    "semantic_hash": "503ac6ed7e5b8b6a34463469979b6d66"
+  },
+  "tests/nfc-reader-session.test.mjs": {
+    "mtime": 1794371156.0275357,
+    "seen": 1795755341.9025059,
+    "ast_hash": "f63e2ba548b0050af943e179a7f4a4ed",
+    "semantic_hash": "f63e2ba548b0050af943e179a7f4a4ed"
+  },
+  "tests/nfc-reader-state.test.mjs": {
+    "mtime": 1794541582.800879,
+    "seen": 1795755341.902507,
+    "ast_hash": "156e7c92689855592293cb71ca974b34",
+    "semantic_hash": "156e7c92689855592293cb71ca974b34"
+  },
+  "tests/scan-screen.test.mjs": {
+    "mtime": 1794545657.7382574,
+    "seen": 1795755341.902508,
+    "ast_hash": "0a368523e7372604499e658b66e3eefe",
+    "semantic_hash": "0a368523e7372604499e658b66e3eefe"
+  },
+  "tests/school.test.mjs": {
+    "mtime": 1794544391.5223718,
+    "seen": 1795755341.902508,
+    "ast_hash": "df9fcc1005bdb455fc00ac35ede07e4a",
+    "semantic_hash": "df9fcc1005bdb455fc00ac35ede07e4a"
+  },
+  "tests/student-lookup.test.mjs": {
+    "mtime": 1794288286.9983382,
+    "seen": 1795755341.902509,
+    "ast_hash": "be849a4bb4cb58217ea3f1ce141b4c6f",
+    "semantic_hash": "be849a4bb4cb58217ea3f1ce141b4c6f"
+  },
+  "tests/student-registration.test.mjs": {
+    "mtime": 1794373937.2943625,
+    "seen": 1795755341.902509,
+    "ast_hash": "b900bb2ff8dfe0106ef0b117765fbbc8",
+    "semantic_hash": "b900bb2ff8dfe0106ef0b117765fbbc8"
+  },
+  "tests/student-search.test.mjs": {
+    "mtime": 1794545657.7380528,
+    "seen": 1795755341.9025102,
+    "ast_hash": "f192bc077a3e4bb715ddcda2638543d6",
+    "semantic_hash": "f192bc077a3e4bb715ddcda2638543d6"
+  },
+  "tsconfig.json": {
+    "mtime": 1793158183.1038833,
+    "seen": 1795755341.9025102,
+    "ast_hash": "6794be22dd9dd00003515895d3b4ff06",
+    "semantic_hash": "6794be22dd9dd00003515895d3b4ff06"
+  },
+  ".atl/skill-registry.md": {
+    "mtime": 1795747830.4888709,
+    "seen": 1795755341.9025111,
+    "ast_hash": "ea012af66ff12f24c4c962e01a3c647e",
+    "semantic_hash": "ea012af66ff12f24c4c962e01a3c647e"
+  },
+  "AGENTS.md": {
+    "mtime": 1794285906.552124,
+    "seen": 1795755341.9025111,
+    "ast_hash": "68d884db8e0a84b02943b2764f564156",
+    "semantic_hash": "68d884db8e0a84b02943b2764f564156"
+  },
+  "README.md": {
+    "mtime": 1794281264.845925,
+    "seen": 1795755341.902512,
+    "ast_hash": "c98668ceda46c1128ea400d18d70f277",
+    "semantic_hash": "c98668ceda46c1128ea400d18d70f277"
+  },
+  "design/stitch/control-escolar-nfc/attendance-history.html": {
+    "mtime": 1794284502.5224836,
+    "seen": 1795755341.9025128,
+    "ast_hash": "07b50ba3f2a12261ff676a945bb65612",
+    "semantic_hash": "07b50ba3f2a12261ff676a945bb65612"
+  },
+  "design/stitch/control-escolar-nfc/nfc-scan.html": {
+    "mtime": 1794284502.5238314,
+    "seen": 1795755341.9025128,
+    "ast_hash": "0e2e6670401c3a497b1845442c6ab7a2",
+    "semantic_hash": "0e2e6670401c3a497b1845442c6ab7a2"
+  },
+  "design/stitch/control-escolar-nfc/register-student.html": {
+    "mtime": 1794284502.5249135,
+    "seen": 1795755341.902514,
+    "ast_hash": "d7894c13f73d092d0ae19b8b7387c619",
+    "semantic_hash": "d7894c13f73d092d0ae19b8b7387c619"
+  },
+  "docs/architecture.md": {
+    "mtime": 1794545478.5500238,
+    "seen": 1795755341.902514,
+    "ast_hash": "dc5d7f38dc158b0babb41d539a1db7c3",
+    "semantic_hash": "dc5d7f38dc158b0babb41d539a1db7c3"
+  },
+  "docs/bitacora.md": {
+    "mtime": 1794545667.4306328,
+    "seen": 1795755341.902515,
+    "ast_hash": "d942b678be462c8b9fad59ae65e1cd6d",
+    "semantic_hash": "d942b678be462c8b9fad59ae65e1cd6d"
+  },
+  "docs/decisions/002-regla-asistencia-diaria.md": {
+    "mtime": 1794543523.5866494,
+    "seen": 1795755341.902516,
+    "ast_hash": "0d1f2fc0e3c696c8528cf32ccf1da5d1",
+    "semantic_hash": "0d1f2fc0e3c696c8528cf32ccf1da5d1"
+  },
+  "docs/decisions/003-registro-manual-asistencia.md": {
+    "mtime": 1794545667.4308689,
+    "seen": 1795755341.902516,
+    "ast_hash": "a4ff9098d6fcc650f9f46576f84a46ac",
+    "semantic_hash": "a4ff9098d6fcc650f9f46576f84a46ac"
+  },
+  "docs/product.md": {
+    "mtime": 1794545478.5497782,
+    "seen": 1795755341.902517,
+    "ast_hash": "c217ac4bb2ee47b5febafb3fdae0f2bf",
+    "semantic_hash": "c217ac4bb2ee47b5febafb3fdae0f2bf"
+  },
+  "docs/roadmap.md": {
+    "mtime": 1795148739.5666401,
+    "seen": 1795755341.902517,
+    "ast_hash": "c075aea923f466ce463d38f1f9ee2108",
+    "semantic_hash": "c075aea923f466ce463d38f1f9ee2108"
+  },
+  "odd/tasks/separacion-accesos-tutores.md": {
+    "mtime": 1794285960.7623503,
+    "seen": 1795755341.902518,
+    "ast_hash": "20900c5d2200e27b0647e9fca47ed63d",
+    "semantic_hash": "20900c5d2200e27b0647e9fca47ed63d"
+  },
+  "assets/expo.icon/Assets/expo-symbol 2.svg": {
+    "mtime": 1793158183.0854657,
+    "seen": 1795755341.902518,
+    "ast_hash": "6979b664c1ce82c10426a051082412a7",
+    "semantic_hash": "6979b664c1ce82c10426a051082412a7"
+  },
+  "assets/expo.icon/Assets/grid.png": {
+    "mtime": 1793158183.0859797,
+    "seen": 1795755341.902519,
+    "ast_hash": "37cdeda9d1af5d7432716d9671b098da",
+    "semantic_hash": "37cdeda9d1af5d7432716d9671b098da"
+  },
+  "assets/images/android-icon-foreground.png": {
+    "mtime": 1793158183.0876532,
+    "seen": 1795755341.902519,
+    "ast_hash": "72e71a9c846c6aa4ae32476641a00e18",
+    "semantic_hash": "72e71a9c846c6aa4ae32476641a00e18"
+  },
+  "assets/images/expo-logo.png": {
+    "mtime": 1793158183.0891242,
+    "seen": 1795755341.9025202,
+    "ast_hash": "5ee5db91d59518c45ebcc99a2f5afc57",
+    "semantic_hash": "5ee5db91d59518c45ebcc99a2f5afc57"
+  },
+  "assets/images/logo-glow.png": {
+    "mtime": 1793158183.0955372,
+    "seen": 1795755341.9025202,
+    "ast_hash": "dbca075a49dc45e550c5d2e3e9601039",
+    "semantic_hash": "dbca075a49dc45e550c5d2e3e9601039"
+  },
+  "assets/images/react-logo@2x.png": {
+    "mtime": 1793158183.0976489,
+    "seen": 1795755341.9025211,
+    "ast_hash": "b507e7f2c91ebc8fe24dee79ccb3b600",
+    "semantic_hash": "b507e7f2c91ebc8fe24dee79ccb3b600"
+  },
+  "assets/images/student-placeholder.svg": {
+    "mtime": 1794369978.5757322,
+    "seen": 1795755341.9025211,
+    "ast_hash": "85c5dddd290e46ecce97a1ac160a7d74",
+    "semantic_hash": "85c5dddd290e46ecce97a1ac160a7d74"
+  },
+  "design/stitch/control-escolar-nfc/register-student.png": {
+    "mtime": 1794284502.5259886,
+    "seen": 1795755341.902522,
+    "ast_hash": "fd316915d4c161565dcfbae6bd8c40e0",
+    "semantic_hash": "fd316915d4c161565dcfbae6bd8c40e0"
+  }
+}
