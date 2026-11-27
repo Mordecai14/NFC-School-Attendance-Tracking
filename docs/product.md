@@ -26,6 +26,7 @@ El MVP debe permitir:
 - registrar eventos de entrada;
 - registrar eventos de salida;
 - evitar escaneos duplicados accidentales y aplicar la regla de asistencia diaria;
+- registrar entradas y salidas manualmente cuando falla la lectura NFC;
 - operar sin conexión a Internet durante la jornada escolar;
 - sincronizar automáticamente asistencias pendientes cuando vuelva la conexión.
 
@@ -39,6 +40,17 @@ Cada alumno tiene **un solo par entrada/salida por día escolar**, definido por 
 - Una salida sin entrada previa ese día se permite.
 
 El motivo de la excepción no se registra. El detalle y las alternativas descartadas están en [la decisión 002](decisions/002-regla-asistencia-diaria.md).
+
+## Registro manual cuando falla el NFC
+
+Si la pulsera no se puede leer (dañada, olvidada, sin respuesta o NFC del teléfono con problemas), el maestro puede registrar la entrada o salida **manualmente** desde la pantalla de escaneo:
+
+- Busca al alumno por nombre, apellido o matrícula, con filtros opcionales de grado y grupo. La búsqueda tolera errores de escritura (`juieta` encuentra a *Julieta*), pero la matrícula debe escribirse exacta.
+- Un modal muestra los datos del alumno (nombre, grado, grupo, matrícula) y el movimiento que se va a registrar. Solo se registra al pulsar **Aceptar**.
+- El movimiento queda marcado como manual y sin pulsera, y sigue la misma regla de asistencia diaria.
+- Solo se registra la asistencia: no se asigna ni modifica ninguna pulsera.
+
+El detalle está en [la decisión 003](decisions/003-registro-manual-asistencia.md).
 
 ## Modelo de dominio
 

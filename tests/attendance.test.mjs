@@ -6,7 +6,7 @@ import { createAttendanceRecorder } from '../src/services/attendance-recorder.ts
 const uuid = n => `ab000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const student = { id: uuid(1), school_id: uuid(2), bracelet_id: uuid(3), first_name: 'Ana', last_name: 'Fixture', grade: '3', group_name: 'A' };
 const time = '2026-11-10T12:00:00.000Z';
-const event = { id: uuid(5), school_id: uuid(2), student_id: uuid(1), bracelet_id: uuid(3), device_id: uuid(4), type: 'entry', occurred_at: time };
+const event = { id: uuid(5), school_id: uuid(2), student_id: uuid(1), bracelet_id: uuid(3), device_id: uuid(4), type: 'entry', source: 'bracelet', occurred_at: time };
 const response = value => new Response(JSON.stringify(value));
 const receipt = value => ({ id: value.id, type: value.type, occurred_at: value.occurred_at });
 
@@ -213,4 +213,65 @@ test('declining a confirmation clears the journal without storing anything; a re
   assert.equal(restarted.getState().status, 'pending');
   await restarted.retry();
   assert.equal(restarted.getState().status, 'confirm');
+});
+
+const manualStudent = { ...student, bracelet_id: null };
+
+test('a manual record has no bracelet, is journaled with its origin and survives a restart', async () => {
+  const sent = [];
+  const fixture = setup({ async send(event) { sent.push(event); throw new Error('offline'); } });
+  await fixture.recorder.initialize();
+  await fixture.recorder.record(manualStudent, 'exit', 'manual');
+  assert.equal(sent[0].bracelet_id, null);
+  assert.equal(sent[0].source, 'manual');
+  assert.equal(fixture.recorder.getState().status, 'pending');
+
+  const restarted = createAttendanceRecorder({ ...fixture.options, async send(event) { return receipt(event); } });
+  await restarted.initialize();
+  assert.equal(restarted.getState().pending.event.source, 'manual');
+  assert.equal(restarted.getState().pending.event.bracelet_id, null);
+  await restarted.retry();
+  assert.equal(restarted.getState().status, 'saved');
+});
+
+test('journals written before manual attendance restore as bracelet events; inconsistent ones are preserved as blocked', async () => {
+  const { source, ...legacy } = event;
+  const old = setup();
+  await old.storage.setItem(JSON.stringify({ version: 1, studentName: 'Ana Fixture', event: legacy }));
+  await old.recorder.initialize();
+  assert.equal(old.recorder.getState().pending.event.source, 'bracelet');
+
+  for (const bad of [
+    { ...event, source: 'manual' },                       // manual events never carry a bracelet
+    { ...event, source: 'bracelet', bracelet_id: null },  // bracelet events always do
+    { ...event, source: 'other' },
+  ]) {
+    const fixture = setup();
+    await fixture.storage.setItem(JSON.stringify({ version: 1, studentName: 'Ana Fixture', event: bad }));
+    await fixture.recorder.initialize();
+    assert.equal(fixture.recorder.getState().status, 'blocked');
+  }
+});
+
+test('a bracelet record without a bracelet is never sent', async () => {
+  const fixture = setup({ async send() { assert.fail('Must not be sent'); } });
+  await fixture.recorder.initialize();
+  await fixture.recorder.record(manualStudent, 'entry');
+  assert.equal(fixture.recorder.getState().error, 'prepare');
+  assert.equal(fixture.getStored(), null);
+});
+
+test('API sends the origin only for manual events and a null bracelet', async () => {
+  const bodies = [];
+  const api = createAttendanceApi('https://example.test', 'key', async () => 'jwt', async (url, options) => {
+    const body = JSON.parse(options.body);
+    bodies.push(body);
+    return response([{ id: body.event_id, type: body.event_type, occurred_at: body.event_occurred_at }]);
+  });
+  const manual = { ...event, source: 'manual', bracelet_id: null };
+  await api.send(event);
+  await api.send(manual);
+  assert.equal('event_source' in bodies[0], false);
+  assert.equal(bodies[1].event_source, 'manual');
+  assert.equal(bodies[1].event_bracelet_id, null);
 });

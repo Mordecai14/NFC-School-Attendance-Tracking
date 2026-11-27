@@ -11,6 +11,8 @@ import Animated, {
    withTiming,
 } from 'react-native-reanimated';
 
+import { ManualSearchModal } from '@/components/manual-search-modal';
+import type { SearchableStudent } from '@/services/student-search';
 import { useNfcReader } from '@/hooks/use-nfc-reader';
 import { useAttendanceRegistration } from '@/hooks/use-attendance-registration';
 import { useAttendanceScanner } from '@/hooks/use-attendance-scanner';
@@ -67,6 +69,9 @@ export default function HomeScreen() {
   const state = useNfcReader(scanner.scan);
   const { availability, current } = state;
   const [switchOpen, setSwitchOpen] = useState(false);
+  // Manual fallback when the bracelet's NFC fails: search, then confirm the student.
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualStudent, setManualStudent] = useState<SearchableStudent | null>(null);
   const canScan = ['idle', 'saved'].includes(registration.status) && lookup.status !== 'looking-up';
   // Solo se muestra el registro del modo activo; el del otro modo se conserva pero queda oculto.
   const lastEvent = registration.status === 'saved' ? registration.confirmed : registration.pending;
@@ -96,7 +101,7 @@ export default function HomeScreen() {
 
   const currentLabel =
     state.availability === 'unavailable'
-      ? 'No es posible escanear. Activá NFC para continuar.'
+      ? 'No es posible escanear. Activa NFC o registra manualmente.'
       : !canScan
         ? lookup.status === 'looking-up' ? 'Identificando al alumno y procesando el movimiento…' : 'Resuelve el registro pendiente antes de continuar.'
         : state.current.status === 'waiting' || (state.current.status === 'detected' && !detectedHere)
@@ -157,6 +162,74 @@ export default function HomeScreen() {
                   style={({ pressed }) => [styles.modalButton, { backgroundColor: view.color }, pressed && styles.pressedButton]}
                 >
                   <Text style={styles.entryButtonText}>Confirmar</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        <ManualSearchModal
+          visible={manualOpen}
+          modeLabel={view.label.toLowerCase()}
+          accent={view.color}
+          onClose={() => setManualOpen(false)}
+          onSelect={student => { setManualOpen(false); setManualStudent(student); }}
+        />
+
+        <Modal
+          transparent
+          animationType="fade"
+          visible={!!manualStudent}
+          // The teacher must answer with Cancelar or Aceptar; Back does not register anything.
+          onRequestClose={() => setManualStudent(null)}
+        >
+          <View style={styles.modalBackdrop}>
+            <View accessibilityViewIsModal style={styles.modalCard}>
+              <Text accessibilityRole="header" style={styles.modalTitle}>Confirmar {view.label.toLowerCase()} manual</Text>
+              {manualStudent && (
+                <View style={styles.studentCard}>
+                  <Image
+                    source={require('../../assets/images/student-placeholder.svg')}
+                    style={styles.studentAvatar}
+                    contentFit="cover"
+                    accessible={false}
+                  />
+                  <View style={styles.studentDetails}>
+                    <Text style={styles.studentName}>{manualStudent.first_name} {manualStudent.last_name}</Text>
+                    <Text style={styles.secondaryText}>
+                      Grado: {manualStudent.grade ?? 'No registrado'} · Grupo: {manualStudent.group_name ?? 'No registrado'}
+                    </Text>
+                    {manualStudent.student_number && (
+                      <Text style={styles.secondaryText}>Matrícula: {manualStudent.student_number}</Text>
+                    )}
+                  </View>
+                </View>
+              )}
+              <View style={[styles.movementBadge, { backgroundColor: view.soft, alignSelf: 'flex-start' }]}>
+                <Text style={[styles.movementText, { color: view.dark }]}>{view.label} · Manual, sin pulsera</Text>
+              </View>
+              <Text style={styles.secondaryText}>
+                Revisa que sea el alumno correcto. Al aceptar se registrará su {view.label.toLowerCase()} ahora.
+              </Text>
+              <View style={styles.modalActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setManualStudent(null)}
+                  style={({ pressed }) => [styles.modalButton, styles.modalCancel, pressed && styles.pressedButton]}
+                >
+                  <Text style={styles.modalCancelText}>Cancelar</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  // Disabled while a reading is in progress (NFC may fire meanwhile), so it never fails silently.
+                  disabled={!canScan}
+                  onPress={() => {
+                    if (!manualStudent || !scanner.registerManual({ ...manualStudent, bracelet_id: null })) return;
+                    setManualStudent(null);
+                  }}
+                  style={({ pressed }) => [styles.modalButton, { backgroundColor: view.color }, !canScan && styles.disabledButton, pressed && styles.pressedButton]}
+                >
+                  <Text style={styles.entryButtonText}>Aceptar</Text>
                 </Pressable>
               </View>
             </View>
@@ -233,6 +306,18 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.resultText}>{currentLabel}</Text>
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Registrar manualmente"
+          accessibilityHint="Úsalo si la pulsera no se puede leer"
+          accessibilityState={{ disabled: !canScan }}
+          disabled={!canScan}
+          onPress={() => setManualOpen(true)}
+          style={({ pressed }) => [styles.manualButton, { borderColor: view.color }, !canScan && styles.disabledButton, pressed && styles.pressedButton]}
+        >
+          <Text style={[styles.manualButtonText, { color: view.dark }]}>¿La pulsera no responde? Registrar manualmente</Text>
+        </Pressable>
 
         {availability === 'available' && current.status === 'detected' && detectedHere &&
           (!currentConfirmed || !displayedStudent || lookup.status === 'duplicate') && (
@@ -329,7 +414,7 @@ export default function HomeScreen() {
                           ? displayedEvent.event.type === 'entry' ? styles.entryBadgeText : styles.exitBadgeText
                           : styles.pendingBadgeText,
                       ]}>
-                        {displayedEvent.event.type === 'entry' ? 'Entrada' : 'Salida'}
+                        {displayedEvent.event.type === 'entry' ? 'Entrada' : 'Salida'}{displayedEvent.event.source === 'manual' ? ' · Manual' : ''}
                       </Text>
                     </View>
                   </View>
@@ -392,7 +477,7 @@ export default function HomeScreen() {
                   </Text>
                 </View>
                 <View style={[styles.historyBadge, { backgroundColor: view.soft }]}>
-                  <Text style={[styles.historyBadgeText, { color: view.dark }]}>{view.label}</Text>
+                  <Text style={[styles.historyBadgeText, { color: view.dark }]}>{item.source === 'manual' ? `${view.label} · MANUAL` : view.label}</Text>
                 </View>
               </View>
             ))
@@ -630,6 +715,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modeSwitchText: { fontSize: 14, fontWeight: '700' },
+  manualButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
+  },
+  manualButtonText: { fontSize: 14, fontWeight: '700', textAlign: 'center' },
   duplicateAlert: {
     flexDirection: 'row',
     alignItems: 'center',

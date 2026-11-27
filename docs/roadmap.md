@@ -85,7 +85,7 @@ El mapa conserva los identificadores de las capacidades, no representa una secue
 - [x] Cargar alumnos de prueba, por ejemplo mediante CSV.
 - [x] Dar de alta un alumno desde la app con nombre, grado y grupo, dentro de la escuela autorizada.
 - [x] Leer una pulsera NFC para vincularla al alumno y confirmar el guardado.
-- [ ] Evitar asignaciones activas contradictorias sin sobrescribir silenciosamente un vínculo existente.
+- [x] Evitar asignaciones activas contradictorias sin sobrescribir silenciosamente un vínculo existente.
 - [ ] Proteger el alta y la asignación mediante permisos y aislamiento por escuela en el backend.
 - [ ] Comprobar con varios alumnos y pulseras que cada vínculo permite registrar la entrada y salida del alumno correcto.
 

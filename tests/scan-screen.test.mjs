@@ -21,9 +21,13 @@ const student = {
 
 function renderScreen({
   status = 'idle', lookupStatus = 'ready', detected = false, available = true,
-  schoolName = null, mode = 'entry', readingMode = mode, switchOpen = false, regError = null, recent = { entry: [], exit: [] },
+  schoolName = null, mode = 'entry', readingMode = mode, switchOpen = false, manualOpen = false, manualStudent = null, regError = null, recent = { entry: [], exit: [] },
 } = {}) {
-  const actions = { retries: 0, modes: [], switchOpen: [], confirms: 0, cancels: 0 };
+  const actions = { retries: 0, modes: [], switchOpen: [], manualOpen: [], manualStudent: [], manual: [], confirms: 0, cancels: 0 };
+  // useState is called in a fixed order: switch modal, manual search, student awaiting confirmation.
+  const stateValues = [switchOpen, manualOpen, manualStudent];
+  const stateSetters = [actions.switchOpen, actions.manualOpen, actions.manualStudent];
+  let stateCall = 0;
   const registration = {
     status, error: regError,
     confirmed: status === 'saved' ? { event, studentName: 'Alumno Prueba' } : null,
@@ -35,7 +39,11 @@ function renderScreen({
   ].map(name => [name, name]));
   native.StyleSheet = { create: value => value };
   const modules = {
-    'react': { useEffect() {}, useState: () => [switchOpen, value => { actions.switchOpen.push(value); }] },
+    'react': {
+      useEffect() {},
+      useState: () => { const index = stateCall++; return [stateValues[index], value => { stateSetters[index].push(value); }]; },
+    },
+    '@/components/manual-search-modal': { ManualSearchModal: 'ManualSearchModal' },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': native,
     'expo-image': { Image: 'Image' },
@@ -62,7 +70,8 @@ function renderScreen({
           status: lookupStatus, mode, readingMode, recent,
           student: ['identified', 'duplicate'].includes(lookupStatus) ? student : null,
         },
-        scan() {}, selectMode(mode) { actions.modes.push(mode); }, async retry() { actions.retries += 1; },
+        scan() {}, registerManual(student) { actions.manual.push(student); return true; },
+        selectMode(mode) { actions.modes.push(mode); }, async retry() { actions.retries += 1; },
         async confirmRepeat() { actions.confirms += 1; }, async cancelRepeat() { actions.cancels += 1; },
       }),
     },
@@ -242,4 +251,67 @@ test('the header shows the school name and falls back to the neutral title while
   assert.match(named.text, /Colegio Fixture/);
   assert.doesNotMatch(named.text, /Escaneo NFC/);
   assert.match(renderScreen().text, /Escaneo NFC/);
+});
+
+const pressable = (nodes, label) => nodes.find(node => node.type === 'Pressable' &&
+  [node.props.children].flat(Infinity).some(child => child?.props?.children === label));
+
+test('the manual fallback is always offered when scanning is possible, even without NFC', () => {
+  for (const available of [true, false]) {
+    const { nodes, actions } = renderScreen({ available });
+    const button = nodes.find(node => node.props?.accessibilityLabel === 'Registrar manualmente');
+    assert.equal(button.props.disabled, false);
+    button.props.onPress();
+    assert.deepEqual(actions.manualOpen, [true]);
+  }
+  for (const status of ['pending', 'saving', 'confirm', 'blocked']) {
+    const button = renderScreen({ status }).nodes.find(node => node.props?.accessibilityLabel === 'Registrar manualmente');
+    assert.equal(button.props.disabled, true, `disabled while ${status}`);
+  }
+});
+
+test('picking a student from the search asks for confirmation; nothing is registered yet', () => {
+  const { nodes, actions } = renderScreen({ manualOpen: true });
+  const search = nodes.find(node => node.type === 'ManualSearchModal');
+  assert.equal(search.props.visible, true);
+  assert.equal(search.props.modeLabel, 'entrada');
+  const picked = { id: 'student-9', school_id: 'school-1', first_name: 'Julieta', last_name: 'Pérez', grade: '3', group_name: 'B', student_number: 'A-77' };
+  search.props.onSelect(picked);
+  assert.deepEqual(actions.manualOpen, [false]);
+  assert.deepEqual(actions.manualStudent, [picked]);
+  assert.deepEqual(actions.manual, []);
+});
+
+test('the confirmation modal shows the student feedback; only Aceptar registers a manual movement', () => {
+  const picked = { id: 'student-9', school_id: 'school-1', first_name: 'Julieta', last_name: 'Pérez', grade: '3', group_name: 'B', student_number: 'A-77' };
+  const screen = renderScreen({ manualStudent: picked, mode: 'exit' });
+  assert.match(screen.text, /Confirmar\s+salida\s+manual/);
+  assert.match(screen.text, /Julieta\s+Pérez/);
+  assert.match(screen.text, /Grado:\s+3/);
+  assert.match(screen.text, /Grupo:\s+B/);
+  assert.match(screen.text, /Matrícula:\s+A-77/);
+  assert.match(screen.text, /SALIDA\s+·\s+Manual, sin pulsera/);
+
+  pressable(screen.nodes, 'Cancelar').props.onPress();
+  assert.deepEqual(screen.actions.manual, []);
+  assert.deepEqual(screen.actions.manualStudent, [null]);
+
+  pressable(screen.nodes, 'Aceptar').props.onPress();
+  assert.equal(screen.actions.manual.length, 1);
+  // The screen runs in a separate vm context, so compare by content, not by prototype.
+  assert.deepEqual(JSON.parse(JSON.stringify(screen.actions.manual[0])), { ...picked, bracelet_id: null });
+  assert.deepEqual(screen.actions.manualStudent, [null, null]);
+  assert.doesNotMatch(renderScreen().text, /Confirmar\s+entrada\s+manual/);
+
+  // While a reading is in progress Aceptar is disabled instead of silently doing nothing.
+  const busy = renderScreen({ manualStudent: picked, lookupStatus: 'looking-up' });
+  assert.equal(pressable(busy.nodes, 'Aceptar').props.disabled, true);
+  assert.equal(pressable(screen.nodes, 'Aceptar').props.disabled, false);
+});
+
+test('manual movements are tagged in the recent list', () => {
+  const movement = (id, source) => ({ id, source, occurred_at: event.occurred_at, student: { ...student, bracelet_id: source === 'manual' ? null : 'bracelet-1' } });
+  const { text } = renderScreen({ recent: { entry: [movement('m1', 'manual'), movement('b1', 'bracelet')], exit: [] } });
+  assert.match(text, /ENTRADA\s+·\s+MANUAL/);
+  assert.equal((text.match(/MANUAL/g) ?? []).length, 1);
 });

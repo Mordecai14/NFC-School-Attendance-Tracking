@@ -10,11 +10,11 @@ function setup(lookup = async () => student) {
   let registration = { status: 'idle', confirmed: null };
   const recorder = {
     getState: () => registration,
-    async record(student, type) {
-      records.push({ student, type });
+    async record(student, type, source = 'bracelet') {
+      records.push({ student, type, source });
       registration = { status: 'saved', confirmed: { event: {
         id: `event-${records.length}`, student_id: student.id, school_id: student.school_id,
-        bracelet_id: student.bracelet_id, type, occurred_at: '2026-11-11T07:48:12Z',
+        bracelet_id: student.bracelet_id, type, source, occurred_at: '2026-11-11T07:48:12Z',
       } } };
     },
     async retry() {},
@@ -228,4 +228,50 @@ test('a confirmation rejected as duplicate is reported; a confirmed movement is 
   assert.equal(fixture.scanner.getState().status, 'ready');
   assert.equal(fixture.scanner.getState().student, null);
   assert.equal(fixture.getJournal(), null);
+});
+
+test('registerManual records the picked student without a bracelet and lists it as manual', async () => {
+  const { scanner, records } = setup();
+  const picked = { ...student, bracelet_id: null };
+  scanner.selectMode('exit');
+  const done = new Promise(resolve => {
+    const unsubscribe = scanner.subscribe(() => {
+      if (scanner.getState().status !== 'looking-up') { unsubscribe(); resolve(); }
+    });
+  });
+  assert.equal(scanner.registerManual(picked), true);
+  assert.equal(scanner.getState().readingMode, 'exit');
+  assert.equal(scanner.registerManual(picked), false, 'No second record while resolving');
+  await done;
+  assert.deepEqual(records, [{ student: picked, type: 'exit', source: 'manual' }]);
+  assert.equal(scanner.getState().status, 'identified');
+  assert.equal(scanner.getState().recent.exit[0].source, 'manual');
+  assert.equal(scanner.getState().recent.exit[0].student.bracelet_id, null);
+});
+
+test('a manual record rejected as duplicate is reported and not listed; failures fail closed', async () => {
+  const dup = setup();
+  dup.recorder.record = async () => dup.setRegistration({ status: 'idle', confirmed: null, error: 'duplicate' });
+  await new Promise(resolve => {
+    const unsubscribe = dup.scanner.subscribe(() => {
+      if (dup.scanner.getState().status !== 'looking-up') { unsubscribe(); resolve(); }
+    });
+    dup.scanner.registerManual({ ...student, bracelet_id: null });
+  });
+  assert.equal(dup.scanner.getState().status, 'duplicate');
+  assert.deepEqual(dup.scanner.getState().recent, { entry: [], exit: [] });
+
+  const failed = setup();
+  failed.recorder.record = async () => { throw new Error('boom'); };
+  await new Promise(resolve => {
+    const unsubscribe = failed.scanner.subscribe(() => {
+      if (failed.scanner.getState().status !== 'looking-up') { unsubscribe(); resolve(); }
+    });
+    failed.scanner.registerManual({ ...student, bracelet_id: null });
+  });
+  assert.equal(failed.scanner.getState().status, 'error');
+  for (const status of ['loading', 'saving', 'pending', 'confirm', 'blocked']) {
+    failed.setRegistration({ status, confirmed: null });
+    assert.equal(failed.scanner.registerManual({ ...student, bracelet_id: null }), false);
+  }
 });

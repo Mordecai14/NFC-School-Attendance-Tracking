@@ -1,5 +1,13 @@
-import type { Student } from './student-lookup';
-import type { AttendanceEvent, AttendanceReceipt, AttendanceRejectionKind, AttendanceType } from './attendance';
+import type { AttendanceEvent, AttendanceReceipt, AttendanceRejectionKind, AttendanceSource, AttendanceType } from './attendance';
+
+// What the recorder needs to know about a student; a manual record has no bracelet.
+export type RecordableStudent = {
+  id: string;
+  school_id: string;
+  bracelet_id: string | null;
+  first_name: string;
+  last_name: string;
+};
 
 export type PendingAttendance = { version: 1; event: AttendanceEvent; studentName: string };
 export type AttendanceStorage = {
@@ -22,23 +30,32 @@ function rejectionKind(error: unknown): AttendanceRejectionKind | null {
   return name === 'AttendanceRejection' && (kind === 'duplicate' || kind === 'confirmation-required') ? kind : null;
 }
 
+function requireBracelet(student: RecordableStudent): string {
+  if (!student.bracelet_id) throw new Error('A bracelet is required for this attendance source');
+  return student.bracelet_id;
+}
+
 function restore(value: string): PendingAttendance {
   const data = JSON.parse(value);
   const event = data?.event;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  // Journals written before manual attendance have no source: they are bracelet events.
+  const source = event?.source ?? 'bracelet';
   if (data?.version !== 1 || typeof data.studentName !== 'string' || !event ||
-      !['id', 'school_id', 'student_id', 'bracelet_id', 'device_id'].every(key =>
+      !['id', 'school_id', 'student_id', 'device_id'].every(key =>
         typeof event[key] === 'string' && uuid.test(event[key])) ||
+      !['bracelet', 'manual'].includes(source) ||
+      (source === 'manual' ? event.bracelet_id !== null : !(typeof event.bracelet_id === 'string' && uuid.test(event.bracelet_id))) ||
       !['entry', 'exit'].includes(event.type) || typeof event.occurred_at !== 'string' ||
       !Number.isFinite(Date.parse(event.occurred_at))) {
     throw new Error('Invalid pending attendance; preserve storage for recovery');
   }
-  return data;
+  return { ...data, event: { ...event, source } };
 }
 
 export function createAttendanceRecorder(options: {
   storage: AttendanceStorage;
-  getDeviceId(student: Student): Promise<string>;
+  getDeviceId(student: RecordableStudent): Promise<string>;
   send(event: AttendanceEvent, options?: { confirmed?: boolean }): Promise<AttendanceReceipt>;
   newId(): string;
   now(): string;
@@ -111,7 +128,7 @@ export function createAttendanceRecorder(options: {
       })();
       return initialization;
     },
-    async record(student: Student, type: AttendanceType): Promise<void> {
+    async record(student: RecordableStudent, type: AttendanceType, source: AttendanceSource = 'bracelet'): Promise<void> {
       if (busy || !['idle', 'saved'].includes(state.status)) return;
       busy = true;
       update({ ...state, status: 'saving', error: null });
@@ -122,7 +139,9 @@ export function createAttendanceRecorder(options: {
           studentName: `${student.first_name} ${student.last_name}`.slice(0, 160),
           event: {
             id: options.newId(), school_id: student.school_id, student_id: student.id,
-            bracelet_id: student.bracelet_id, device_id: deviceId, type, occurred_at: options.now(),
+            // A manual record never carries a bracelet; a bracelet record must have one.
+            bracelet_id: source === 'manual' ? null : requireBracelet(student),
+            device_id: deviceId, type, source, occurred_at: options.now(),
           },
         };
         await commit(pending);

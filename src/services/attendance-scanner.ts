@@ -1,8 +1,10 @@
 import type { Student } from './student-lookup';
-import type { AttendanceType } from './attendance';
+import type { AttendanceSource, AttendanceType } from './attendance';
 import type { createAttendanceRecorder } from './attendance-recorder';
 
-export type RecentMovement = { id: string; student: Student; occurred_at: string };
+// A student the scanner can record: found by bracelet, or picked manually (no bracelet).
+export type ScanStudent = Omit<Student, 'bracelet_id'> & { bracelet_id: string | null };
+export type RecentMovement = { id: string; student: ScanStudent; occurred_at: string; source: AttendanceSource };
 
 const MAX_RECENT = 5;
 
@@ -12,7 +14,7 @@ type ScanState = {
   recent: Record<AttendanceType, RecentMovement[]>;
   readingMode: AttendanceType | null;
   identifier: string | null;
-  student: Student | null;
+  student: ScanStudent | null;
   status: 'ready' | 'looking-up' | 'identified' | 'unknown' | 'error' | 'duplicate';
 };
 
@@ -29,28 +31,28 @@ export function createAttendanceScanner(options: {
   };
   const available = () => !busy && ['idle', 'saved'].includes(options.recorder.getState().status);
 
-  function remember(student: Student, mode: AttendanceType) {
+  function remember(student: ScanStudent, mode: AttendanceType) {
     const registration = options.recorder.getState();
     // Only movements the server acknowledged are listed; pending ones show in the registration card.
     const event = registration.status === 'saved' ? registration.confirmed?.event : null;
     if (!event || event.student_id !== student.id || event.type !== mode) return;
     if (state.recent[mode].some(item => item.id === event.id)) return;
-    const recent = [{ id: event.id, student, occurred_at: event.occurred_at }, ...state.recent[mode]].slice(0, MAX_RECENT);
+    const recent = [{ id: event.id, student, occurred_at: event.occurred_at, source: event.source }, ...state.recent[mode]].slice(0, MAX_RECENT);
     state = { ...state, recent: { ...state.recent, [mode]: recent } };
+  }
+
+  // The daily rule is enforced by the server (ADR 002); the recorder reports its verdict.
+  async function register(student: ScanStudent, mode: AttendanceType, source: AttendanceSource) {
+    await options.recorder.record(student, mode, source);
+    remember(student, mode);
+    return { student, status: options.recorder.getState().error === 'duplicate' ? 'duplicate' : 'identified' } as const;
   }
 
   async function process(identifier: string, mode: AttendanceType) {
     let result: Pick<ScanState, 'student' | 'status'> = { student: null, status: 'error' };
     try {
       const student = await options.lookup(identifier);
-      if (!student) {
-        result = { student: null, status: 'unknown' };
-      } else {
-        // The daily rule is enforced by the server (ADR 002); the recorder reports its verdict.
-        await options.recorder.record(student, mode);
-        remember(student, mode);
-        result = { student, status: options.recorder.getState().error === 'duplicate' ? 'duplicate' : 'identified' };
-      }
+      result = student ? await register(student, mode, 'bracelet') : { student: null, status: 'unknown' };
     } catch {
       result = { student: null, status: 'error' };
     } finally {
@@ -100,6 +102,25 @@ export function createAttendanceScanner(options: {
       } else {
         update({ ...state });
       }
+    },
+    // Fallback when the bracelet's NFC fails: the teacher picked the student by hand (ADR 003).
+    registerManual(student: ScanStudent): boolean {
+      if (!available()) return false;
+      const mode = state.mode;
+      busy = true;
+      update({ ...state, readingMode: mode, identifier: null, student, status: 'looking-up' });
+      void (async () => {
+        let result: Pick<ScanState, 'student' | 'status'> = { student: null, status: 'error' };
+        try {
+          result = await register(student, mode, 'manual');
+        } catch {
+          result = { student: null, status: 'error' };
+        } finally {
+          busy = false;
+          update({ ...state, ...result });
+        }
+      })();
+      return true;
     },
     scan(identifier: string): boolean {
       if (!available() || !identifier.trim()) return false;

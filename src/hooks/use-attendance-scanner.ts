@@ -17,6 +17,7 @@ export function useAttendanceScanner() {
   return {
     state,
     scan: scanner.scan,
+    registerManual: scanner.registerManual,
     selectMode: scanner.selectMode,
     retry: scanner.retry,
     confirmRepeat: scanner.confirmRepeat,

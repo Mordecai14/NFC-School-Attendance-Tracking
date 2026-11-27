@@ -1,13 +1,14 @@
-import type { Student } from './student-lookup';
-
 export type AttendanceType = 'entry' | 'exit';
+// 'manual': recorded by staff without a bracelet when its NFC fails (ADR 003).
+export type AttendanceSource = 'bracelet' | 'manual';
 export type AttendanceEvent = {
   id: string;
   school_id: string;
   student_id: string;
-  bracelet_id: string;
+  bracelet_id: string | null;
   device_id: string;
   type: AttendanceType;
+  source: AttendanceSource;
   occurred_at: string;
 };
 export type AttendanceReceipt = Pick<AttendanceEvent, 'id' | 'type' | 'occurred_at'>;
@@ -59,7 +60,7 @@ export function createAttendanceApi(
 
   return {
     // Development currently has one active device per school; never pick arbitrarily.
-    async getDeviceId(student: Student): Promise<string> {
+    async getDeviceId(student: { school_id: string }): Promise<string> {
       const devices = await json(`devices?select=id&school_id=eq.${encodeURIComponent(student.school_id)}&active=eq.true&limit=2`);
       if (!Array.isArray(devices) || devices.length !== 1 ||
           typeof devices[0]?.id !== 'string' || !devices[0].id) {
@@ -76,8 +77,9 @@ export function createAttendanceApi(
         event_device_id: event.device_id,
         event_type: event.type,
         event_occurred_at: event.occurred_at,
-        // Only sent when true, so the call stays compatible with the previous RPC signature.
+        // Only sent when needed, so the call stays compatible with the previous RPC signatures.
         ...(options?.confirmed ? { event_confirmed: true } : {}),
+        ...(event.source === 'manual' ? { event_source: 'manual' } : {}),
       });
       if (!Array.isArray(result) || result.length !== 1) throw new Error('Missing attendance confirmation');
       const receipt = result[0];

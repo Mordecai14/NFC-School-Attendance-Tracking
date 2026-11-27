@@ -16,6 +16,18 @@ begin
     kind::public.attendance_type, at::timestamptz, confirmed
   );
 end $$;
+-- Raw variant: nullable bracelet and explicit origin, for manual attendance (ADR 003).
+create function pg_temp.record_raw(
+  n integer, student integer, bracelet integer, device integer, kind text, at text,
+  source text, confirmed boolean default false, school integer default 1
+) returns void language plpgsql security invoker as $$
+begin
+  perform * from public.record_attendance(
+    pg_temp.fixture_id(6,n), pg_temp.fixture_id(2,school), pg_temp.fixture_id(3,student),
+    case when bracelet is null then null else pg_temp.fixture_id(4,bracelet) end, pg_temp.fixture_id(5,device),
+    kind::public.attendance_type, at::timestamptz, confirmed, source
+  );
+end $$;
 create function pg_temp.expect_rejection(statement text, expected_state text)
 returns void language plpgsql security invoker as $$
 declare before_rows jsonb; after_rows jsonb;
@@ -123,6 +135,46 @@ select pg_temp.expect_rejection(format(
 -- An exit with no entry that day is accepted (assumption 1 of ADR 002).
 select pg_temp.record_test(39,1,1,1,1,'exit','2026-11-12T15:00:00Z');
 
+-- Manual attendance (ADR 003): no bracelet, explicit origin, same guards and same daily rule.
+select pg_temp.record_raw(50,1,null,1,'entry','2026-11-15T14:00:00Z','manual');
+do $$ begin
+ if not exists (select 1 from public.attendance where id=pg_temp.fixture_id(6,50)
+   and source='manual' and bracelet_id is null and not confirmed_repeat) then
+   raise exception 'Manual event was not stored without bracelet';
+ end if;
+ if exists (select 1 from public.attendance where id=pg_temp.fixture_id(6,1) and source<>'bracelet') then
+   raise exception 'Bracelet events must keep the default origin';
+ end if;
+end $$;
+select pg_temp.expect_rejection('select pg_temp.record_raw(51,1,null,1,''entry'',''2026-11-15T14:05:00Z'',''manual'')','AT001');
+select pg_temp.record_raw(52,1,1,1,'exit','2026-11-15T20:00:00Z','bracelet');
+select pg_temp.expect_rejection('select pg_temp.record_raw(53,1,null,1,''entry'',''2026-11-15T21:00:00Z'',''manual'')','AT002');
+select pg_temp.record_raw(53,1,null,1,'entry','2026-11-15T21:00:00Z','manual',true);
+-- Retrying a stored manual event is idempotent; the same ID with another origin is a different payload.
+select pg_temp.record_raw(50,1,null,1,'entry','2026-11-15T14:00:00Z','manual');
+select pg_temp.expect_rejection('select pg_temp.record_raw(50,1,null,1,''entry'',''2026-11-15T14:00:00Z'',''bracelet'')','22023');
+-- Guards: a manual event never carries a bracelet and still needs an active student and device of the same school.
+select pg_temp.expect_rejection('select pg_temp.record_raw(54,1,1,1,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(55,4,null,1,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(56,3,null,1,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(57,1,null,3,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(58,1,null,2,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(59,1,null,null,''entry'',''2026-11-16T14:00:00Z'',''manual'')','23514');
+-- Bracelet events still need a bracelet, and the origin is restricted to the two known values.
+select pg_temp.expect_rejection('select pg_temp.record_raw(60,1,null,1,''entry'',''2026-11-16T14:00:00Z'',''bracelet'')','23514');
+select pg_temp.expect_rejection('select pg_temp.record_raw(61,1,1,1,''entry'',''2026-11-16T14:00:00Z'',''weird'')','23514');
+select pg_temp.expect_rejection(format(
+ 'insert into public.attendance(school_id,student_id,bracelet_id,device_id,type,occurred_at,source) values (%L,%L,%L,%L,''entry'',''2026-11-16T14:00:00Z'',''manual'')',
+ pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,1),pg_temp.fixture_id(4,1),pg_temp.fixture_id(5,1)),'23514');
+do $$ begin
+ if (select count(*) from public.attendance where student_id=pg_temp.fixture_id(3,1) and occurred_at>='2026-11-15T00:00:00Z' and occurred_at<'2026-11-17T00:00:00Z')<>3 then
+   raise exception 'Rejected or retried manual events changed the stored history';
+ end if;
+ if (select count(*) from public.attendance where source='manual' and confirmed_repeat)<>1 then
+   raise exception 'Only the confirmed manual re-entry must be flagged';
+ end if;
+end $$;
+
 select set_config('request.jwt.claim.sub',pg_temp.fixture_id(1,2)::text,true);
 select pg_temp.record_test(3,2,3,3,2);
 select pg_temp.expect_rejection('select pg_temp.record_test(20)','42501');
@@ -154,5 +206,5 @@ select set_config('request.jwt.claim.sub',pg_temp.fixture_id(1,1)::text,true);
 select pg_temp.record_test(1);
 select pg_temp.expect_rejection('select pg_temp.record_test(24)','23514');
 reset role;
-select 'Attendance integrity, isolation, immutable history, idempotency and daily rule passed' as result;
+select 'Attendance integrity, isolation, immutable history, idempotency, daily rule and manual origin passed' as result;
 rollback;

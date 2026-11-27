@@ -115,3 +115,18 @@ Validación: tests nuevos en `tests/attendance-history.test.mjs`, suite completa
 Pendiente (el diseño lo muestra, pero no hay datos que lo respalden): estado Retardo, porcentaje de asistencia (falta el total de alumnos), fotos, matrícula y «Descargar Reporte del Día». Tampoco distingue eventos aún pendientes de sincronizar.
 
 Verificación contra Supabase (solo lectura, login de desarrollo): la primera consulta falló con `PGRST201` porque `attendance` tiene dos FK hacia `students` y el embed era ambiguo. Se corrigió con `students!attendance_student_id_fkey(...)`; la consulta real devolvió 6 registros de hoy y 0 de ayer. La validación visual en dispositivo sigue pendiente.
+
+## Registro manual de asistencia
+
+Cuando el NFC de la pulsera falla, el maestro puede registrar una entrada o salida manualmente desde la pantalla de escaneo; el razonamiento, la búsqueda y las alternativas están en la [decisión 003](decisions/003-registro-manual-asistencia.md). El botón «¿La pulsera no responde? Registrar manualmente» siempre está disponible cuando se puede escanear. El maestro busca al alumno por nombre, apellido o matrícula (con filtros de grado y grupo), lo elige y confirma en un modal con sus datos y el tipo de movimiento; solo **Aceptar** registra.
+
+Con confirmación del responsable de que el proyecto Supabase vinculado (`tjaofzevroceamukxsze`) es de pruebas, se aplicó `20261112090000_manual_attendance.sql` con `supabase db push`, tras un `--dry-run`. Agrega `attendance.source`, la restricción que impide una pulsera en eventos manuales, la guarda relajada solo para ese origen y la nueva firma de `record_attendance`.
+
+La búsqueda tolera errores de escritura: normaliza mayúsculas, acentos y varias confusiones del español (`v`/`b`, `z`/`s`, `qu`/`c`/`k`, `ll`/`y`, `h`) y acepta una distancia de edición según la longitud de la palabra. Se comprobó con los 11 alumnos del proyecto de pruebas, por ejemplo `valntina`, `sofya`, `joakin`, `jaun` y `mendosa`. La matrícula no se busca de forma aproximada.
+
+Validación:
+
+- 108 tests del cliente, TypeScript y ESLint de los archivos modificados pasaron.
+- `supabase/tests/attendance.sql` pasó contra el proyecto de pruebas con los casos manuales nuevos (transacción revertida).
+- Una verificación independiente de solo lectura no encontró blockers: probó con SQL revertido las guardas (otra escuela, rol anónimo, inserts directos, origen falsificado), la regla diaria con eventos manuales, la idempotencia y la restauración de journals antiguos o inconsistentes. Sus advisories se aplicaron: búsqueda con espera tras escribir (`useDeferredValue`), coincidencia por inicio antes que por fragmento con «Mostrando 20 de N», mensaje propio cuando la escuela supera los 5.000 alumnos y botón Aceptar deshabilitado mientras hay una lectura en curso.
+- Pendiente: probar en el dispositivo el flujo completo (búsqueda con errores de escritura, modal de confirmación y su interacción con la regla diaria) y mostrar el origen «Manual» en la pantalla de Historial.
