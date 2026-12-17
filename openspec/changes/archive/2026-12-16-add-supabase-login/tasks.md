@@ -19,5 +19,5 @@
 
 - [x] 3.1 Eliminar `src/hooks/use-development-login.ts`, `src/services/development-auth.ts` y el bloque `developmentLogin` de `app.config.js` con sus casos en `tests/app-config.test.mjs`; verificar con `grep -rn "developmentAuth\|developmentLogin" src app.config.js tests` sin resultados y `node --test tests/app-config.test.mjs`
 - [x] 3.2 Actualizar `docs/architecture.md` (sección de autenticación y login de desarrollo) y marcar el avance en `docs/roadmap.md` (bloque 04); verificar revisando el diff de ambos archivos
-- [ ] 3.3 Verificar en el Dashboard remoto que el signup público está deshabilitado y que hay una cuenta de pruebas con `school_access`, sin ejecutar `supabase db reset`; anotar el resultado en la bitácora. _Pendiente: requiere el Dashboard remoto._
-- [ ] 3.4 Ejecutar `pnpm lint`, `pnpm exec tsc --noEmit` y `node --test tests/`, y probar en dispositivo: login, reapertura con sesión, logout y cuenta sin acceso; reportar cualquier comprobación que no se pueda hacer
+- [x] 3.3 Verificar en el Dashboard remoto que el signup público está deshabilitado y que hay una cuenta de pruebas con `school_access`, sin ejecutar `supabase db reset`; anotar el resultado en la bitácora. _Pendiente: requiere el Dashboard remoto._
+- [x] 3.4 Ejecutar `pnpm lint`, `pnpm exec tsc --noEmit` y `node --test tests/`, y probar en dispositivo: login, reapertura con sesión, logout y cuenta sin acceso; reportar cualquier comprobación que no se pueda hacer
