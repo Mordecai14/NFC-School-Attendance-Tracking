@@ -114,7 +114,7 @@ La prueba física del recorrido escolar usó una pulsera registrada. Sigue pendi
 
 **Qué debe existir al terminar:** acceso autenticado para personal autorizado.
 
-- [~] Autenticar al personal: existe login automático solo de desarrollo; faltan el inicio y cierre de sesión para operación real.
+- [~] Autenticar al personal: implementados login con email y contraseña, sesión persistente, renovación y cierre de sesión (change `add-supabase-login`); falta validarlos en dispositivo y recuperar contraseña.
 - [x] Limitar las consultas de alumnos y el registro de asistencias a la escuela y los permisos autorizados, con tests de aislamiento y rechazo de acceso no autorizado.
 - [ ] Definir cómo conservar una sesión operativa ante pérdida temporal de internet.
 

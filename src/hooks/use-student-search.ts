@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 
-import { developmentAuth } from '@/hooks/use-development-login';
+import { sessionManager } from '@/hooks/use-session';
 import { createStudentSearchApi, type SearchableStudent } from '@/services/student-search';
 
 const extra = Constants.expoConfig?.extra;
-const api = createStudentSearchApi(extra?.supabaseUrl, extra?.supabasePublishableKey, developmentAuth.getAccessToken);
+const api = createStudentSearchApi(extra?.supabaseUrl, extra?.supabasePublishableKey, sessionManager.getAccessToken);
 
 // 'too-many': the school exceeds the local search limit; retrying cannot help.
 export type StudentSearchStatus = 'loading' | 'ready' | 'error' | 'too-many';

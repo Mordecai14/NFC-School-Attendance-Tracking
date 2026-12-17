@@ -12,6 +12,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { ManualSearchModal } from '@/components/manual-search-modal';
+import { SessionMenu } from '@/components/session-menu';
+import { useSessionEmail } from '@/hooks/use-session';
 import type { SearchableStudent } from '@/services/student-search';
 import { useNfcReader } from '@/hooks/use-nfc-reader';
 import { useAttendanceRegistration } from '@/hooks/use-attendance-registration';
@@ -63,6 +65,7 @@ export default function HomeScreen() {
   const attendance = useAttendanceRegistration();
   const scanner = useAttendanceScanner();
   const schoolName = useSchoolName();
+  const sessionEmail = useSessionEmail();
   const lookup = scanner.state;
   const registration = attendance.state;
   const mode = registration.pending?.event.type ?? lookup.mode;
@@ -114,8 +117,18 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>Control de Asistencia</Text>
-          <Text style={styles.secondaryText}>{schoolName ?? 'Escaneo NFC'}</Text>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>Control de Asistencia</Text>
+            <Text style={styles.secondaryText}>{schoolName ?? 'Escaneo NFC'}</Text>
+            <View style={styles.sessionBadge}>
+              <View style={styles.sessionDot} />
+              <Text style={styles.sessionBadgeText}>Sesión iniciada</Text>
+            </View>
+            {!!sessionEmail && (
+              <Text selectable numberOfLines={1} style={styles.sessionEmail}>{sessionEmail}</Text>
+            )}
+          </View>
+          <SessionMenu />
         </View>
 
         <View style={[styles.modeBanner, { backgroundColor: view.color, borderColor: view.dark }]}>
@@ -504,9 +517,29 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: {
-    gap: 4,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 8,
   },
+  headerText: {
+    flex: 1,
+    gap: 4,
+  },
+  sessionBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: '#d1fae5',
+  },
+  sessionDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#047857' },
+  sessionBadgeText: { color: '#065f46', fontSize: 12, fontWeight: '700' },
+  sessionEmail: { color: '#464555', fontSize: 13 },
   title: {
     color: '#4f46e5',
     fontSize: 20,

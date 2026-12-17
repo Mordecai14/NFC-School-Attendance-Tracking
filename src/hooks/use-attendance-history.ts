@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 
-import { developmentAuth } from '@/hooks/use-development-login';
+import { sessionManager } from '@/hooks/use-session';
 import {
   createAttendanceHistoryApi,
   dayRange,
@@ -10,7 +10,7 @@ import {
 } from '@/services/attendance-history';
 
 const extra = Constants.expoConfig?.extra;
-const api = createAttendanceHistoryApi(extra?.supabaseUrl, extra?.supabasePublishableKey, developmentAuth.getAccessToken);
+const api = createAttendanceHistoryApi(extra?.supabaseUrl, extra?.supabasePublishableKey, sessionManager.getAccessToken);
 
 export type HistoryStatus = 'loading' | 'ready' | 'error';
 

@@ -2,13 +2,13 @@ import { useEffect, useSyncExternalStore } from 'react';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 
-import { developmentAuth } from '@/hooks/use-development-login';
+import { sessionManager } from '@/hooks/use-session';
 import { createAttendanceApi } from '@/services/attendance';
 import { createAttendanceRecorder } from '@/services/attendance-recorder';
 import { attendanceStorage } from '@/services/attendance-storage';
 
 const extra = Constants.expoConfig?.extra;
-const api = createAttendanceApi(extra?.supabaseUrl, extra?.supabasePublishableKey, developmentAuth.getAccessToken);
+const api = createAttendanceApi(extra?.supabaseUrl, extra?.supabasePublishableKey, sessionManager.getAccessToken);
 export const attendanceRecorder = createAttendanceRecorder({
   storage: attendanceStorage,
   getDeviceId: api.getDeviceId,

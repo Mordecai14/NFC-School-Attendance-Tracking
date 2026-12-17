@@ -127,8 +127,10 @@ export default function HistoryScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.titleBar}>
-        <Text style={styles.title}>Historial</Text>
-        <Text style={styles.subtitle}>Registros de entradas y salidas</Text>
+        <View style={styles.titleText}>
+          <Text style={styles.title}>Historial</Text>
+          <Text style={styles.subtitle}>Registros de entradas y salidas</Text>
+        </View>
       </View>
       <FlatList
         data={status === 'ready' ? visible : []}
@@ -165,7 +167,8 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f7f7fd' },
-  titleBar: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, gap: 2 },
+  titleBar: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
+  titleText: { flexShrink: 1, gap: 2 },
   title: { color: '#4f46e5', fontSize: 26, fontWeight: '700' },
   subtitle: { color: '#657384', fontSize: 13 },
   content: { paddingHorizontal: 20, paddingBottom: 32, gap: 10 },
