@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 
-import { developmentAuth } from '@/hooks/use-development-login';
+import { sessionManager } from '@/hooks/use-session';
 import { createStudentRegistrar, createStudentRegistrationApi } from '@/services/student-registration';
 import { studentRegistrationStorage } from '@/services/student-registration-storage';
 
@@ -10,9 +10,9 @@ const extra = Constants.expoConfig?.extra;
 const registrar = createStudentRegistrar({
   storage: studentRegistrationStorage,
   newId: randomUUID,
-  send: createStudentRegistrationApi(extra?.supabaseUrl, extra?.supabasePublishableKey, developmentAuth.getAccessToken),
+  send: createStudentRegistrationApi(extra?.supabaseUrl, extra?.supabasePublishableKey, sessionManager.getAccessToken),
   async getSchoolId() {
-    const session = await developmentAuth.signIn();
+    const session = await sessionManager.getSession();
     if (session.schoolIds.length !== 1) throw new Error('A single authorized school is required');
     return session.schoolIds[0];
   },

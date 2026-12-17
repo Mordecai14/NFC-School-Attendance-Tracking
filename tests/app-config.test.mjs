@@ -25,7 +25,7 @@ test('passes existing public Supabase configuration to Expo', () => {
   }
 });
 
-test('includes development login only with explicit opt-in and never in production', () => {
+test('never exposes login credentials in the Expo config, even with the retired development variables set', () => {
   const names = ['NODE_ENV', 'NFC_DEV_AUTO_LOGIN', 'NFC_DEV_LOGIN_EMAIL', 'NFC_DEV_LOGIN_PASSWORD'];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   try {
@@ -33,14 +33,9 @@ test('includes development login only with explicit opt-in and never in producti
     process.env.NFC_DEV_AUTO_LOGIN = 'true';
     process.env.NFC_DEV_LOGIN_EMAIL = 'school@example.test';
     process.env.NFC_DEV_LOGIN_PASSWORD = 'test-only-password';
-    assert.deepEqual(configure({ config: {} }).extra.developmentLogin, {
-      enabled: true, email: 'school@example.test', password: 'test-only-password',
-    });
-    process.env.NODE_ENV = 'production';
-    assert.equal(configure({ config: { extra: { developmentLogin: { password: 'stale' } } } }).extra.developmentLogin, undefined);
-    process.env.NODE_ENV = 'development';
-    delete process.env.NFC_DEV_AUTO_LOGIN;
-    assert.equal(configure({ config: {} }).extra.developmentLogin, undefined);
+    const { extra } = configure({ config: {} });
+    assert.equal(extra.developmentLogin, undefined);
+    assert.equal(JSON.stringify(extra).includes('test-only-password'), false);
   } finally {
     for (const name of names) {
       if (previous[name] === undefined) delete process.env[name];

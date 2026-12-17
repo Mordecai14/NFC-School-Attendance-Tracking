@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNfcReader } from '@/hooks/use-nfc-reader';
-import { developmentAuth } from '@/hooks/use-development-login';
+import { sessionManager } from '@/hooks/use-session';
 import { braceletExists, createBraceletRegistrationCheck } from '@/services/bracelet-registration-check';
 import { useStudentRegistration } from '@/hooks/use-student-registration';
 import type { StudentDraft } from '@/services/student-registration';
@@ -49,7 +49,7 @@ export default function RegisterStudentScreen() {
   const { state: registration, getState, register, retry, clear } = useStudentRegistration();
   const [check] = useState(() => createBraceletRegistrationCheck(uid => {
     const extra = Constants.expoConfig?.extra;
-    return braceletExists(uid, extra?.supabaseUrl, extra?.supabasePublishableKey, developmentAuth.getAccessToken);
+    return braceletExists(uid, extra?.supabaseUrl, extra?.supabasePublishableKey, sessionManager.getAccessToken);
   }));
   const verification = useSyncExternalStore(check.subscribe, check.getState, check.getState);
   useFocusEffect(useCallback(() => () => { check.clear(); }, [check]));
