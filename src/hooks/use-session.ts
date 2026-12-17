@@ -15,3 +15,7 @@ export const sessionManager = createSessionManager({
 export function useSessionStatus() {
   return useSyncExternalStore(sessionManager.subscribe, sessionManager.getStatus, sessionManager.getStatus);
 }
+
+export function useSessionEmail() {
+  return useSyncExternalStore(sessionManager.subscribe, sessionManager.getEmail, sessionManager.getEmail);
+}

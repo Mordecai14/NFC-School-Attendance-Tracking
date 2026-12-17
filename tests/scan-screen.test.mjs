@@ -21,7 +21,7 @@ const student = {
 
 function renderScreen({
   status = 'idle', lookupStatus = 'ready', detected = false, available = true,
-  schoolName = null, mode = 'entry', readingMode = mode, switchOpen = false, manualOpen = false, manualStudent = null, regError = null, recent = { entry: [], exit: [] },
+  schoolName = null, sessionEmail = '', mode = 'entry', readingMode = mode, switchOpen = false, manualOpen = false, manualStudent = null, regError = null, recent = { entry: [], exit: [] },
 } = {}) {
   const actions = { retries: 0, modes: [], switchOpen: [], manualOpen: [], manualStudent: [], manual: [], confirms: 0, cancels: 0 };
   // useState is called in a fixed order: switch modal, manual search, student awaiting confirmation.
@@ -44,6 +44,8 @@ function renderScreen({
       useState: () => { const index = stateCall++; return [stateValues[index], value => { stateSetters[index].push(value); }]; },
     },
     '@/components/manual-search-modal': { ManualSearchModal: 'ManualSearchModal' },
+    '@/components/session-menu': { SessionMenu: 'SessionMenu' },
+    '@/hooks/use-session': { useSessionEmail: () => sessionEmail },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': native,
     'expo-image': { Image: 'Image' },
@@ -251,6 +253,16 @@ test('the header shows the school name and falls back to the neutral title while
   assert.match(named.text, /Colegio Fixture/);
   assert.doesNotMatch(named.text, /Escaneo NFC/);
   assert.match(renderScreen().text, /Escaneo NFC/);
+});
+
+test('the home header confirms the active session, shows its email and exposes the session menu', () => {
+  const plain = renderScreen();
+  assert.match(plain.text, /Sesión iniciada/);
+  assert.doesNotMatch(plain.text, /staff@school.test/);
+  assert.ok(plain.nodes.some(node => node.type === 'SessionMenu'));
+
+  const signedIn = renderScreen({ sessionEmail: 'staff@school.test' });
+  assert.match(signedIn.text, /Sesión iniciada\s+staff@school.test/);
 });
 
 const pressable = (nodes, label) => nodes.find(node => node.type === 'Pressable' &&

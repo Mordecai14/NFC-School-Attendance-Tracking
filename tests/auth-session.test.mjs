@@ -57,11 +57,38 @@ test('signIn with valid credentials and school access opens a session and persis
   assert.deepEqual(session.schoolIds, [SCHOOL]);
   assert.equal(session.accessToken, 'access-1');
   assert.equal(manager.getStatus(), 'signedIn');
-  assert.deepEqual(JSON.parse(store.data.get('auth')), { refreshToken: 'refresh-1', userId: 'user-1' });
+  assert.deepEqual(JSON.parse(store.data.get('auth')), { refreshToken: 'refresh-1', userId: 'user-1', email: 'staff@school.test' });
   assert.equal(JSON.parse(calls[0].options.body).email, 'staff@school.test');
   assert.equal(calls[0].options.headers.apikey, KEY);
   assert.equal(calls[1].options.headers.Authorization, 'Bearer access-1');
   assert.match(calls[1].path, /profile_id=eq\.user-1/);
+});
+
+test('the authenticated email is exposed for the session indicator and cleared on sign out', async () => {
+  const { manager, store } = setup({ routes: okRoutes() });
+  assert.equal(manager.getEmail(), '');
+  await manager.signIn(' staff@school.test ', 'secret');
+  assert.equal(manager.getEmail(), 'staff@school.test');
+
+  const restored = setup({
+    stored: store.data.get('auth'),
+    routes: okRoutes({ '/auth/v1/token?grant_type=refresh_token': () => json(tokens(2)) }),
+  });
+  await restored.manager.restore();
+  assert.equal(restored.manager.getEmail(), 'staff@school.test');
+
+  await manager.signOut();
+  assert.equal(manager.getEmail(), '');
+});
+
+test('a stored session saved before the email was kept still restores without an email', async () => {
+  const { manager } = setup({
+    stored,
+    routes: okRoutes({ '/auth/v1/token?grant_type=refresh_token': () => json(tokens(2)) }),
+  });
+  await manager.restore();
+  assert.equal(manager.getStatus(), 'signedIn');
+  assert.equal(manager.getEmail(), '');
 });
 
 test('signIn with rejected credentials stays signed out with a generic error and stores nothing', async () => {

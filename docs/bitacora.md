@@ -130,3 +130,11 @@ Validación:
 - `supabase/tests/attendance.sql` pasó contra el proyecto de pruebas con los casos manuales nuevos (transacción revertida).
 - Una verificación independiente de solo lectura no encontró blockers: probó con SQL revertido las guardas (otra escuela, rol anónimo, inserts directos, origen falsificado), la regla diaria con eventos manuales, la idempotencia y la restauración de journals antiguos o inconsistentes. Sus advisories se aplicaron: búsqueda con espera tras escribir (`useDeferredValue`), coincidencia por inicio antes que por fragmento con «Mostrando 20 de N», mensaje propio cuando la escuela supera los 5.000 alumnos y botón Aceptar deshabilitado mientras hay una lectura en curso.
 - Pendiente: probar en el dispositivo el flujo completo (búsqueda con errores de escritura, modal de confirmación y su interacción con la regla diaria) y mostrar el origen «Manual» en la pantalla de Historial.
+
+## Indicador de sesión y menú en el escaneo
+
+La pantalla de inicio muestra ahora una insignia «Sesión iniciada» con el correo de la cuenta autenticada y un botón de hamburguesa arriba a la derecha. El menú repite el estado y el correo, y ofrece «Cerrar sesión» con confirmación: cancelar no cambia nada y las asistencias pendientes se conservan. El botón que antes estaba en Historial se retiró; el cierre de sesión vive solo en este menú.
+
+Para mostrar una identidad reconocible sin depender de una petición adicional, el correo usado en el login se guarda junto al refresh token en SecureStore y se expone con `useSessionEmail()`. La renovación de tokens lo conserva; las sesiones guardadas antes de este cambio siguen restaurándose y solo muestran la insignia sin correo.
+
+Validación: 132 tests del cliente (incluidos los nuevos de `auth-session`, `scan-screen` y `session-menu`), TypeScript y ESLint de los archivos modificados pasaron. `npm run lint` completo conserva el fallo preexistente en `src/hooks/use-color-scheme.web.ts:11`. No se validó visualmente: no hay simulador ni emulador disponible en esta sesión.

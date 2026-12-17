@@ -29,6 +29,8 @@ export type AuthSession = {
   expiresAt: number;
   userId: string;
   schoolIds: string[];
+  // Correo de la cuenta autenticada, para identificar la sesión en la interfaz.
+  email: string;
 };
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -47,8 +49,8 @@ export type SessionManagerConfig = {
   now?: () => number;
 };
 
-type Credential = { refreshToken: string; userId: string };
-type Tokens = Credential & { accessToken: string; expiresAt: number };
+type Credential = { refreshToken: string; userId: string; email: string };
+type Tokens = Omit<Credential, 'email'> & { accessToken: string; expiresAt: number };
 
 const REFRESH_MARGIN_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -67,7 +69,12 @@ function parseCredential(raw: string | null): Credential | null {
       !isRecord(value) || typeof value.refreshToken !== 'string' || !value.refreshToken ||
       typeof value.userId !== 'string' || !value.userId
     ) return null;
-    return { refreshToken: value.refreshToken, userId: value.userId };
+    // Las sesiones guardadas antes de conservar el correo siguen siendo válidas.
+    return {
+      refreshToken: value.refreshToken,
+      userId: value.userId,
+      email: typeof value.email === 'string' ? value.email : '',
+    };
   } catch {
     return null;
   }
@@ -164,6 +171,7 @@ export function createSessionManager(config: SessionManagerConfig) {
 
   async function doSignIn(email: string, password: string): Promise<AuthSession> {
     const started = generation;
+    const accountEmail = email.trim();
     const result = await http('/auth/v1/token?grant_type=password', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
@@ -184,8 +192,8 @@ export function createSessionManager(config: SessionManagerConfig) {
     }
     if (started !== generation) throw new AuthError('signed_out');
 
-    credential = { refreshToken: tokens.refreshToken, userId: tokens.userId };
-    session = { accessToken: tokens.accessToken, expiresAt: tokens.expiresAt, userId: tokens.userId, schoolIds };
+    credential = { refreshToken: tokens.refreshToken, userId: tokens.userId, email: accountEmail };
+    session = { accessToken: tokens.accessToken, expiresAt: tokens.expiresAt, userId: tokens.userId, schoolIds, email: accountEmail };
     await persist(credential);
     if (started !== generation) {
       await storage.removeItem().catch(() => undefined);
@@ -221,8 +229,9 @@ export function createSessionManager(config: SessionManagerConfig) {
     const tokens = parseTokens(result.body);
     if (!tokens) throw new SessionUnavailableError();
 
+    const email = credential?.email ?? '';
     // Supabase rotates the refresh token: persist the new one before anything else can fail.
-    credential = { refreshToken: tokens.refreshToken, userId: tokens.userId };
+    credential = { refreshToken: tokens.refreshToken, userId: tokens.userId, email };
     await persist(credential);
     if (started !== generation) {
       await storage.removeItem().catch(() => undefined);
@@ -242,7 +251,7 @@ export function createSessionManager(config: SessionManagerConfig) {
       }
       if (started !== generation) throw new AuthError('signed_out');
     }
-    session = { accessToken: tokens.accessToken, expiresAt: tokens.expiresAt, userId: tokens.userId, schoolIds };
+    session = { accessToken: tokens.accessToken, expiresAt: tokens.expiresAt, userId: tokens.userId, schoolIds, email };
     return session;
   }
 
@@ -289,6 +298,7 @@ export function createSessionManager(config: SessionManagerConfig) {
     getSession: ensureSession,
     async getAccessToken(): Promise<string> { return (await ensureSession()).accessToken; },
     getStatus: (): SessionStatus => status,
+    getEmail: (): string => session?.email ?? credential?.email ?? '',
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
