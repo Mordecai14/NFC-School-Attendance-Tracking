@@ -1,256 +1,252 @@
-# Roadmap de desarrollo — Asistencia Escolar NFC
+# Roadmap — Seguridad escolar
 
-## 1. Qué estamos construyendo
+Una plataforma para que las escuelas, sobre todo públicas, **avisen y citen a madres, padres y tutores cuando ocurre un incidente** con sus hijos. El foco principal es la violencia y la prevención del bullying; también cubre incidentes médicos y de otro tipo.
 
-Una aplicación para que el personal de una escuela registre **entradas y salidas** de alumnos al acercar sus pulseras NFC a un teléfono Android. Debe seguir funcionando durante una jornada completa sin internet y sincronizar los registros cuando vuelva la conexión.
+El registro de entradas y salidas con pulsera NFC sigue siendo parte del producto, pero deja de ser su centro.
 
-Posteriormente, una aplicación para tutores permitirá consultar los movimientos de sus hijos y recibir avisos.
+> **Cambio de rumbo (23 de diciembre de 2026).** Antes, la meta era controlar la asistencia y la app para tutores era una segunda entrega. Ahora, el core son los incidentes y los citatorios, y la app para papás forma parte de la primera versión.
 
-**Meta de la primera entrega:** una escuela puede operar una jornada real de asistencia con un Android, sin perder registros por fallas de conexión.
+## De un vistazo
 
-**Leyenda:** `[x]` terminado y comprobado · `[~]` implementado pero con validación pendiente o alcance parcial · `[ ]` pendiente. Estados contrastados con el código y la evidencia de [la bitácora](bitacora.md); no implican que se hayan repetido todas las pruebas al actualizar este documento.
+| | App para escuelas | App para papás |
+|---|---|---|
+| **Quién la usa** | Personal escolar y maestros | Madres, padres y tutores |
+| **Core** | Registrar incidentes y enviar citatorios | Recibir citatorios y recordatorios como notificación |
+| **Complemento** | Registrar entradas y salidas con NFC o manualmente | Ver entradas y salidas de sus hijos |
+| **En el teléfono** | Lectura NFC en Android | Agregar la cita al calendario y a recordatorios |
+| **Lo que no hace** | — | Registrar asistencia, crear incidentes o modificar datos escolares |
+| **Estado** | 🟡 Asistencia online lista; incidentes sin empezar | ⬜ Sin empezar |
 
-## Estado actual y siguiente incremento
-
-**El recorrido online está validado en Android:** seleccionar Entrada/Salida → escanear → identificar al alumno → guardar y confirmar en Supabase. La prueba física de entrada y salida quedó registrada en la bitácora. Hay consulta autenticada, aislamiento por escuela e historial inmutable con reintentos idempotentes.
-
-**Siguiente incremento acordado: registro de alumnos y asignación de pulseras desde la app (02).** Dar de alta un alumno con nombre, grado y grupo, escanear una pulsera y vincularla sin asignaciones activas contradictorias. Comprobar después el recorrido de entrada y salida con varios alumnos y pulseras, usando datos ficticios y conexión a Supabase.
-
-**Orden inmediato:** completar el flujo de alumnos/pulseras (02) y su validación con varios alumnos (03 y 05); después abordar el inicio y cierre de sesión para operación real (04). Se prioriza preparar los datos desde la app para dejar de depender de su carga manual en Supabase.
-
-**Offline y sincronización automática (06 y 07) se posponen por decisión del responsable**, sin eliminarlos como requisitos del MVP. La protección actual conserva un solo intento pendiente y exige reintento manual antes de aceptar otro; no es una cola offline. La identificación, la obtención del dispositivo y el inicio de sesión de desarrollo dependen de la red. Al retomar offline habrá que resolver también el acceso autorizado durante la jornada sin conexión.
-
-Antes de un piloto siguen pendientes el acceso operativo del personal, el aprovisionamiento del dispositivo, la gestión de alumnos/pulseras y la prueba de una jornada completa. Esta actualización orienta el trabajo; no inicia la implementación.
-
-## 2. Mapa completo del producto
-
-```text
-APLICACIÓN ESCOLAR (MVP)
-
-01. Leer pulseras NFC
-         ↓
-02. Preparar alumnos, pulseras y base de datos
-         ↓
-03. Identificar al alumno al escanear
-         ↓
-04. Proteger el acceso del personal
-         ↓
-05. Registrar entradas y salidas
-         ↓
-06. Registrar sin internet
-         ↓
-07. Sincronizar y evitar duplicados
-         ↓
-08. Preparar y probar la operación escolar
-         ↓
-    ★ MVP ESCUELA LISTO ★
-         ↓
-APLICACIÓN PARA TUTORES (SEGUNDA ENTREGA)
-
-09. Acceso y vinculación de tutores
-         ↓
-10. Consulta de asistencia e historial
-         ↓
-11. Notificaciones de entrada y salida
+```mermaid
+flowchart LR
+    A["Incidente en la escuela"] --> B["El personal lo registra"]
+    B --> C["Envía un citatorio"]
+    C --> D["Notificación al tutor"]
+    D --> E["Consulta el citatorio"]
+    E --> F["Lo agrega a su calendario"]
+    F --> G["Acude a la escuela"]
 ```
 
-El mapa conserva los identificadores de las capacidades, no representa una secuencia rígida. La prioridad vigente es completar el bloque 02, validar varios alumnos y continuar con el acceso operativo del bloque 04; offline queda para después. **No son sprints ni equivalen necesariamente a una sola spec.**
+**Meta de la primera versión:** una escuela registra un incidente, cita al tutor correcto y este recibe el aviso en su teléfono con la fecha lista para guardar en su calendario.
+
+## Plan por fases
+
+**Leyenda:** ✅ terminado y comprobado · 🟡 parcial o con validación pendiente · ⬜ pendiente
+
+| Fase | Resultado observable | Bloques | Estado |
+|---|---|---|---|
+| **0. Base escolar** | El personal inicia sesión, registra alumnos y toma asistencia con conexión | 01–05 | 🟡 Casi completa |
+| **1. Incidentes y citatorios** ⭐ | La escuela registra un incidente y genera un citatorio | 12, 13 | ⬜ **Siguiente** |
+| **2. App para papás** ⭐ | El tutor recibe el citatorio y lo guarda en su calendario | 09, 14, 11 | ⬜ |
+| **3. Asistencia para papás** | El tutor consulta las entradas y salidas de sus hijos | 10 | ⬜ |
+| **4. Preparación del piloto** | La escuela opera una jornada real con datos protegidos y sin perder registros | 15, 06, 07, 08 | ⬜ |
+| **Más adelante** | Cada maestro entra con su propia cuenta, además de la cuenta de la escuela | 16 | ⬜ |
+
+⭐ Core del producto. Los números identifican capacidades, no el orden: 01–11 conservan su significado anterior y 12–16 son nuevos. Las fases orientan y pueden cambiar; no son sprints.
+
+**Siguiente incremento recomendado:** registrar un incidente con uno o varios alumnos y crear el citatorio de cada uno desde la app escolar, con la cuenta de la escuela y datos ficticios. No quedan decisiones pendientes que lo bloqueen. La propuesta está en el change [`add-incident-summons`](../openspec/changes/add-incident-summons/proposal.md) de OpenSpec, aprobada el 23 de diciembre de 2026 y sin implementar.
+
+## Decisiones
+
+### Resueltas
+
+| ID | Decisión | Consecuencia | Fecha |
+|---|---|---|---|
+| **D1** | Se empieza con **una cuenta por escuela**; más adelante se agregan cuentas para maestros (bloque 16). | Mientras exista una sola cuenta, se sabe qué escuela realizó una acción, pero no se puede comprobar qué persona. | 23 de diciembre de 2026 |
+| **D3** | El tutor ve **solo lo relativo a su hijo**, sin identificar a los demás alumnos involucrados. | El registro interno del incidente se mantiene separado de lo que recibe el tutor ([004](decisions/004-incidentes-y-citatorios-separados.md)). | 23 de diciembre de 2026 |
+| **D8** | Un incidente es **un solo registro con uno o varios alumnos**, todos como involucrados por igual. Se cita a los tutores de **todos**, con el mismo mensaje o uno distinto por alumno. | No hay alumno principal ni importa el orden de selección. Los destinatarios salen de la lista de involucrados. | 23 de diciembre de 2026 |
+
+### Pendientes
+
+| ID | Pregunta | Por qué importa | Antes de |
+|---|---|---|---|
+| **D4** | ¿Cómo se vincula un tutor con su hijo? | Un vínculo equivocado expone información sensible de un menor. | Fase 2 |
+| **D5** | ¿La app para papás saldrá en Android, iOS o ambos? | Cambia la configuración de notificaciones, las pruebas y la distribución. | Fase 2 |
+| **D6** | ¿El tutor confirma que recibió el citatorio o que asistirá? | Sin confirmación, la escuela no sabe si debe buscarlo por otro medio. | Fase 2 |
+| **D7** | ¿La operación offline sigue siendo obligatoria para el piloto? | Era requisito del MVP de asistencia. Se conserva hasta decidir lo contrario. | Fase 4 |
+| **D2** | ¿Qué podrá hacer un maestro con su cuenta: enviar citatorios o solo registrar incidentes? | Define roles, permisos y si hace falta una aprobación de dirección. | Bloque 16 |
+
+> [!IMPORTANT]
+> Una notificación push puede tardar o no llegar. En una emergencia médica o de violencia, la app **no sustituye** la llamada telefónica ni a los servicios de emergencia.
 
 ---
 
-## 3. Desarrollo de la aplicación escolar
+## Fase 1 · Incidentes y citatorios ⭐
 
-### 01. Lectura de pulseras NFC
+### 12. Registro de incidentes
 
-**Para qué sirve:** comprobar que el dispositivo puede leer las pulseras reales antes de desarrollar la lógica escolar.
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Registrar un solo incidente con uno o varios alumnos de la escuela autorizada |
+| ⬜ | Tratar a todos los alumnos seleccionados como involucrados, sin uno principal |
+| ⬜ | Seleccionar el tipo de incidente: violencia física, bullying o acoso, médico u otro |
+| ⬜ | Guardar qué ocurrió, cuándo y desde qué cuenta se registró |
+| ⬜ | Anotar el nombre de quien reporta, como dato informativo mientras la cuenta sea compartida *(propuesta)* |
+| ⬜ | Consultar los incidentes anteriores de un alumno, sin importar en qué orden se le seleccionó |
+| ⬜ | Impedir el acceso desde otra escuela o sin permisos, con tests automatizados |
 
-**Qué debe existir al terminar:** pantalla sencilla que detecte pulseras, muestre su identificador y permita seguir escaneando.
+**Terminado cuando:** el personal autorizado registra un incidente con varios alumnos, lo encuentra desde cualquiera de ellos, y nadie ajeno a la escuela puede verlo.
 
-- [x] Lectura NFC implementada y utilizada en el recorrido físico de entrada y salida.
-- [x] Confirmar pruebas con Android físico y las pulseras que se usarán.
-- [x] Confirmar que una misma pulsera conserva el identificador y que distintas pulseras se distinguen.
-- [x] Confirmar manejo de NFC apagado y errores de lectura.
+### 13. Citatorios
 
-**Se considera terminada cuando:** las pruebas físicas funcionan, no sólo cuando compila.
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Crear un citatorio para los tutores de un alumno, con motivo, fecha, hora y lugar |
+| ⬜ | Crear, a partir de un incidente, un citatorio por cada alumno involucrado y enviarlos a los tutores de todos |
+| ⬜ | Usar el mismo mensaje para todos o escribir uno distinto por alumno |
+| ⬜ | Avisar al personal si un alumno involucrado no tiene tutores vinculados *(propuesta)* |
+| ⬜ | Revisar los destinatarios y el contenido antes de enviar |
+| ⬜ | Mostrar al tutor solo lo relativo a su hijo, sin exponer el registro interno ni a otros alumnos, con tests automatizados |
+| ⬜ | Consultar los citatorios enviados y su estado |
+| ⬜ | Evitar que un reintento genere citatorios duplicados |
+| ⬜ | Reprogramar o cancelar un citatorio e informar al tutor *(propuesta)* |
 
-### 02. Datos de alumnos, pulseras y escuela
+**Terminado cuando:** un incidente con tres alumnos genera un citatorio por cada uno, guardado una sola vez, dirigido a los tutores correctos, visible en la app escolar y sin datos de otros alumnos.
 
-**Para qué sirve:** tener información realista para que el sistema sepa quién es cada alumno.
-
-**Qué debe existir al terminar:** registrar alumnos desde la app y vincular sus pulseras NFC en la escuela autorizada, sobre la base existente y usando inicialmente datos ficticios.
-
-- [x] Definir las entidades mínimas: escuela, alumno, pulsera, tutor y evento de asistencia.
-- [x] Crear y versionar el esquema en Supabase (tablas, relaciones y restricciones).
-- [x] Proteger el acceso a datos mediante políticas y permisos adecuados para las consultas y el registro implementados.
-- [x] Cargar alumnos de prueba, por ejemplo mediante CSV.
-- [x] Dar de alta un alumno desde la app con nombre, grado y grupo, dentro de la escuela autorizada.
-- [x] Leer una pulsera NFC para vincularla al alumno y confirmar el guardado.
-- [x] Evitar asignaciones activas contradictorias sin sobrescribir silenciosamente un vínculo existente.
-- [ ] Proteger el alta y la asignación mediante permisos y aislamiento por escuela en el backend.
-- [ ] Comprobar con varios alumnos y pulseras que cada vínculo permite registrar la entrada y salida del alumno correcto.
-
-Existen datos ficticios y una pulsera asignada para las pruebas; esto no equivale a disponer de un flujo de gestión de asignaciones en la app.
-
-**Se considera terminada cuando:** el personal puede crear alumnos ficticios y vincular pulseras desde la app, sin preparar esos registros manualmente en Supabase; las asignaciones contradictorias se rechazan y las entradas/salidas quedan asociadas al alumno y escuela correctos.
-
-### 03. Identificación del alumno
-
-**Para qué sirve:** convertir una lectura NFC en información útil para el operador.
-
-**Qué debe existir al terminar:** escanear una pulsera registrada y ver el alumno asociado.
-
-- [x] Buscar al alumno a partir del identificador de la pulsera.
-- [x] Mostrar nombre, grado y grupo.
-- [~] Mostrar un aviso claro si la pulsera no está registrada o está inactiva: implementado y cubierto por tests; falta comprobar ese caso físicamente.
-- [x] Permitir continuar escaneando sin reiniciar la aplicación cuando no hay un registro pendiente.
-
-La prueba física del recorrido escolar usó una pulsera registrada. Sigue pendiente validar una secuencia de varios alumnos con distintas pulseras.
-
-**Se considera terminada cuando:** varias pulseras distintas muestran al alumno correcto y las desconocidas no producen falsos registros.
-
-### 04. Acceso del personal escolar
-
-**Para qué sirve:** impedir que cualquiera con el dispositivo acceda a información o registre asistencias.
-
-**Qué debe existir al terminar:** acceso autenticado para personal autorizado.
-
-- [~] Autenticar al personal: implementados login con email y contraseña, sesión persistente, renovación y cierre de sesión (change `add-supabase-login`); falta validarlos en dispositivo y recuperar contraseña.
-- [x] Limitar las consultas de alumnos y el registro de asistencias a la escuela y los permisos autorizados, con tests de aislamiento y rechazo de acceso no autorizado.
-- [ ] Definir cómo conservar una sesión operativa ante pérdida temporal de internet.
-
-**Se considera terminada cuando:** un operador autorizado puede trabajar y un usuario no autorizado no puede consultar alumnos ni registrar eventos.
-
-### 05. Entrada y salida de alumnos
-
-**Para qué sirve:** completar el flujo principal que usará el personal todos los días.
-
-**Qué debe existir al terminar:** seleccionar Entrada/Salida → escanear → identificar alumno → registrar automáticamente → confirmar → siguiente alumno.
-
-- [x] Registrar entrada o salida con hora y alumno correcto, usando el modo seleccionado antes del escaneo.
-- [x] Conservar cada evento como parte del historial, sin sobrescribirlo.
-- [x] Mostrar confirmación visible del alumno y movimiento guardado en Supabase.
-- [~] Distinguir claramente éxito, error y pulsera no registrada: implementado; faltan pruebas físicas de los casos de error y pulsera desconocida.
-- [~] Tener una pantalla para registrar alumnos consecutivamente: selector y registro automático comprobados; falta una secuencia representativa con varios alumnos.
-
-**Evidencia:** entrada y salida físicas exitosas confirmadas por el responsable y verificadas en Supabase. Las pruebas HTTP comprobaron recuperación de respuesta perdida y reintentos concurrentes sin duplicar efectos. No se ha validado todavía una jornada escolar completa.
-
-**Se considera terminada cuando:** se puede completar una secuencia de entradas y salidas con conexión y verificar cada evento en la base de datos.
-
-### 06. Operación sin internet
-
-**Prioridad:** pospuesta; se conserva como requisito pendiente del MVP.
-
-**Para qué sirve:** mantener el registro durante una caída de Wi-Fi o datos.
-
-**Qué debe existir al terminar:** la escuela sigue registrando y sabe qué movimientos están pendientes.
-
-- [ ] Mantener en el dispositivo la información mínima autorizada para identificar alumnos sin conexión.
-- [ ] Guardar eventos localmente (SQLite) de manera persistente.
-- [~] Conservar pendientes al cerrar y reabrir la app: existe recuperación de un intento y tests del controlador; faltan cola de múltiples eventos y prueba de cierre físico en Android.
-- [~] Indicar al operador cuando los registros todavía no se sincronizan: visible para un intento; falta el estado de la cola offline.
-- [ ] Evitar pérdida silenciosa de registros.
-
-**Se considera terminada cuando:** con el dispositivo sin conexión se registran varias asistencias y todas siguen guardadas tras reiniciar la aplicación.
-
-### 07. Sincronización y control de duplicados
-
-**Prioridad:** se pospone la sincronización automática hasta retomar la operación offline. Se conservan las protecciones de idempotencia y callbacks ya implementadas.
-
-**Para qué sirve:** entregar correctamente los eventos pendientes y evitar asistencias repetidas.
-
-**Qué debe existir al terminar:** al recuperar conexión, los registros llegan a Supabase una sola vez en términos de efecto, incluso con reintentos.
-
-- [ ] Sincronizar automáticamente cuando sea posible.
-- [~] Reintentar fallos sin perder eventos: reintento manual del mismo intento implementado y probado; falta aplicarlo a una cola offline.
-- [x] Utilizar identificadores únicos e inserciones idempotentes, conservando ID, hora y contenido en los reintentos.
-- [x] Ignorar callbacks repetidos del último alumno/pulsera/escuela/tipo confirmado; una selección explícita del modo rearma una nueva lectura intencional.
-- [x] Validar reintentos y conflictos de ID/contenido también del lado del backend, junto con la integridad de las relaciones escolares.
-- [~] Mostrar pendientes o errores de sincronización que requieran atención: disponible para un intento; falta seguimiento de múltiples eventos.
-
-No se ha definido una ventana temporal ni una regla de asistencia diaria. La protección actual de callbacks no sustituye la idempotencia del backend ni establece esas reglas de producto.
-
-**Se considera terminada cuando:** una conexión intermitente, reintentos y reinicios no provocan pérdidas ni registros duplicados.
-
-### 08. Preparación y prueba escolar
-
-**Para qué sirve:** pasar de una demo funcional a una herramienta que realmente se puede usar en la escuela.
-
-**Qué debe existir al terminar:** un flujo probado con una jornada simulada y los datos iniciales preparados.
-
-- [ ] Validar una secuencia representativa de alumnos y pulseras.
-- [ ] Probar entrada y salida, escaneo rápido, pulseras desconocidas y lectura doble.
-- [ ] Probar internet normal, sin internet y conexión intermitente.
-- [ ] Verificar el historial final contra los escaneos realizados.
-- [ ] Documentar un procedimiento simple de operación y recuperación ante errores.
-- [ ] Corregir errores que impidan la operación.
-
-**Se considera terminada cuando:** el personal puede realizar una jornada de prueba completa sin perder datos y sin depender de asistencia técnica continua.
-
-**Hito: MVP de la aplicación escolar listo para piloto.**
-
----
-
-## 4. Segunda entrega — Aplicación para tutores
-
-Esta aplicación aprovecha los mismos alumnos y eventos registrados por la escuela. No es necesaria para validar el MVP operativo inicial.
+## Fase 2 · App para papás ⭐
 
 ### 09. Acceso y vinculación de tutores
 
-- [ ] Autenticar al tutor.
-- [ ] Asociarlo exclusivamente con sus hijos autorizados.
-- [ ] Permitir que un tutor consulte a más de un hijo, cuando aplique.
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Autenticar al tutor |
+| ⬜ | Asociarlo exclusivamente con sus hijos autorizados |
+| ⬜ | Permitir que consulte a más de un hijo, cuando aplique |
 
-**Resultado:** el tutor inicia sesión y ve únicamente sus alumnos vinculados.
+**Punto de partida:** la base ya relaciona tutores y alumnos (`student_tutors`) y limita la lectura a los hijos vinculados. Faltan el acceso y el flujo para crear esos vínculos.
 
-### 10. Estado e historial de asistencia
+**Terminado cuando:** el tutor inicia sesión y ve únicamente a sus hijos.
 
-- [ ] Mostrar última entrada o salida registrada de cada hijo.
-- [ ] Consultar historial por fecha.
-- [ ] Diferenciar un evento sincronizado de uno todavía no disponible en el servidor.
+### 14. Citatorios y recordatorios en el teléfono
 
-**Resultado:** el tutor puede comprobar cuándo quedó registrada la llegada o salida de su hijo.
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Ver los citatorios y recordatorios de cada hijo |
+| ⬜ | Abrir el detalle con motivo, fecha, hora y lugar |
+| ⬜ | Agregar la cita al calendario del teléfono |
+| ⬜ | Crear un recordatorio previo a la cita |
+| ⬜ | Confirmar recepción o asistencia *(depende de D6)* |
+
+**Terminado cuando:** el tutor abre un citatorio y lo guarda en su calendario con los datos correctos.
 
 ### 11. Notificaciones
 
-- [ ] Enviar aviso cuando el servidor confirme una entrada o salida.
-- [ ] Evitar avisos duplicados por reintentos de sincronización.
-- [ ] Permitir configurar permisos de notificación en el teléfono.
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Avisar al tutor cuando recibe un citatorio o recordatorio |
+| ⬜ | Abrir el citatorio correspondiente al tocar la notificación |
+| ⬜ | No mostrar detalles sensibles en la pantalla bloqueada |
+| ⬜ | Avisar cuando el servidor confirme una entrada o salida *(después de los citatorios)* |
+| ⬜ | Evitar avisos duplicados por reintentos |
+| ⬜ | Permitir configurar los permisos de notificación en el teléfono |
 
-**Resultado:** el tutor recibe avisos confiables sin asumir que un registro local pendiente ya llegó al servidor.
+**Terminado cuando:** un citatorio enviado por la escuela llega como notificación a un teléfono físico y abre el contenido correcto.
 
-**Hito: experiencia básica de tutores lista para piloto.**
+## Fase 3 · Asistencia para papás
+
+### 10. Estado e historial de asistencia
+
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Mostrar la última entrada o salida registrada de cada hijo |
+| ⬜ | Consultar el historial por fecha |
+| ⬜ | Dejar claro que un movimiento aún sin sincronizar puede no aparecer |
+
+**Terminado cuando:** el tutor comprueba cuándo quedó registrada la llegada o salida de su hijo, sin poder modificarla.
+
+## Fase 4 · Preparación del piloto
+
+### 15. Privacidad y protección de datos
+
+Los incidentes contienen información delicada de menores. Los permisos se construyen desde la fase 1; este bloque los comprueba en conjunto antes de usar datos reales.
+
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Definir cuánto tiempo se conservan los datos y cómo se eliminan |
+| ⬜ | Revisar las obligaciones legales de privacidad y de atención a incidentes con una persona especialista |
+| ⬜ | Comprobar el aislamiento entre escuelas, tutores y alumnos |
+| ⬜ | Conservar evidencia de qué cuenta creó o modificó incidentes y citatorios |
+
+**Terminado cuando:** existen reglas aprobadas y pruebas de que cada persona accede solo a lo que le corresponde.
+
+### 06. Operación sin internet
+
+Pospuesta por decisión del responsable; se conserva como requisito para la asistencia (ver D7).
+
+| Estado | Capacidad | Situación actual |
+|:---:|---|---|
+| ⬜ | Identificar alumnos sin conexión con la información mínima autorizada | — |
+| ⬜ | Guardar eventos localmente de manera persistente (SQLite) | — |
+| 🟡 | Conservar pendientes al cerrar y reabrir la app | Recupera un solo intento; faltan la cola y la prueba de cierre físico |
+| 🟡 | Indicar qué registros no se han sincronizado | Visible para un intento; falta el estado de la cola |
+| ⬜ | Evitar la pérdida silenciosa de registros | — |
+
+**Terminado cuando:** se registran varias asistencias sin conexión y todas siguen guardadas tras reiniciar la app.
+
+### 07. Sincronización y control de duplicados
+
+Se retoma junto con el bloque 06.
+
+| Estado | Capacidad | Situación actual |
+|:---:|---|---|
+| ⬜ | Sincronizar automáticamente cuando sea posible | — |
+| 🟡 | Reintentar fallos sin perder eventos | Reintento manual probado; falta aplicarlo a una cola |
+| ✅ | Usar identificadores únicos e inserciones idempotentes | Conserva ID, hora y contenido |
+| ✅ | Ignorar lecturas repetidas de la última pulsera confirmada | Elegir de nuevo el modo permite otra lectura |
+| ✅ | Validar reintentos, conflictos e integridad escolar en el backend | — |
+| 🟡 | Mostrar pendientes o errores que requieran atención | Disponible para un intento |
+
+**Terminado cuando:** una conexión intermitente, los reintentos y los reinicios no provocan pérdidas ni duplicados.
+
+### 08. Prueba escolar
+
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Recorrer el flujo completo: incidente → citatorio → notificación → calendario |
+| ⬜ | Validar una secuencia representativa de alumnos y pulseras |
+| ⬜ | Probar entrada y salida, escaneo rápido, pulseras desconocidas y lectura doble |
+| ⬜ | Probar con internet normal, sin internet y con conexión intermitente |
+| ⬜ | Verificar el historial final contra los escaneos realizados |
+| ⬜ | Documentar la operación y la recuperación ante errores |
+| ⬜ | Corregir los errores que impidan la operación |
+
+**Terminado cuando:** el personal completa una jornada de prueba sin perder datos ni depender de asistencia técnica continua.
+
+## Más adelante
+
+### 16. Cuentas para maestros
+
+| Estado | Capacidad |
+|:---:|---|
+| ⬜ | Dar a cada maestro su propia cuenta, vinculada a su escuela |
+| ⬜ | Mantener la cuenta de la escuela junto a las de los maestros |
+| ⬜ | Aplicar permisos distintos según el tipo de cuenta *(depende de D2)* |
+| ⬜ | Identificar qué maestro registró cada incidente o envió cada citatorio |
+| ⬜ | Retirar el acceso de un maestro sin afectar a los demás ni borrar su historial |
+
+**Punto de partida:** la base ya permite vincular varias cuentas a una misma escuela (`school_access`), pero no distingue roles.
+
+**Terminado cuando:** un maestro trabaja con su cuenta, solo puede hacer lo que le corresponde y sus acciones quedan a su nombre.
 
 ---
 
-## 5. Cómo usar este roadmap al desarrollar con IA
+## Fase 0 · Base escolar
 
-Este documento responde **qué falta por construir**; `docs/product.md` describe el producto y `docs/architecture.md` explica cómo funciona el código actual.
+Lo construido hasta ahora sigue siendo útil: alumnos, escuelas, permisos y sesión son la base de los incidentes y citatorios. La evidencia completa está en la [bitácora](bitacora.md).
 
-Para cada bloque:
+| Bloque | ✅ Funciona | Falta |
+|---|---|---|
+| **01. Lectura NFC** | Lectura con Android y pulseras reales; UID estable; manejo de NFC apagado y errores | — |
+| **02. Alumnos y pulseras** | Esquema y permisos; alta de alumno y vínculo de pulsera desde la app; rechazo de asignaciones contradictorias; alta protegida por escuela en el backend | Comprobar con varios alumnos y pulseras |
+| **03. Identificación** | Nombre, grado y grupo al escanear; escaneo continuo | Probar físicamente una pulsera desconocida o inactiva y varias pulseras seguidas |
+| **04. Acceso del personal** | Login, sesión persistente y cierre de sesión implementados; consultas y registros limitados a la escuela | Documentar la evidencia en dispositivo, recuperar contraseña y definir la sesión sin conexión |
+| **05. Entradas y salidas** | Registro online con confirmación; eventos inmutables; regla de asistencia diaria ([002](decisions/002-regla-asistencia-diaria.md)) | Probar en dispositivo el registro manual ([003](decisions/003-registro-manual-asistencia.md)) y el Historial, los casos de error y una secuencia con varios alumnos |
 
-1. **Elegir un resultado concreto** del bloque, no necesariamente desarrollar toda la etapa en una sola sesión.
-2. **Pedir al agente un plan corto**: qué tocará, riesgos y cómo verificarlo.
-3. **Implementar y comprobar** con lint, TypeScript, pruebas relevantes y validación manual cuando corresponda.
-4. **Revisar cambios y cerrar**: actualizar la bitácora y los estados pertinentes. No crear specs ni tasks por rutina; hacer commit únicamente si se solicita explícitamente.
+## Cómo mantener este roadmap
 
+- Elegir un resultado pequeño y observable; no hace falta completar un bloque de una vez.
+- Marcar ✅ solo con evidencia de que funciona y registrar esa evidencia en la [bitácora](bitacora.md).
+- Usar únicamente datos ficticios hasta cerrar el bloque 15.
+- Si cambian las prioridades, actualizar la tabla de fases y anotar el motivo.
 
-### Prompt breve para OpenCode
-
-```text
-Vamos a trabajar en la etapa [NÚMERO] de docs/roadmap.md, específicamente en [RESULTADO O CHECKBOX].
-
-Lee AGENTS.md, docs/product.md, docs/architecture.md y esa sección del roadmap.
-Revisa primero el código existente y propón un plan breve con los cambios necesarios,
-riesgos y forma de comprobar el resultado. No agregues alcance ni documentación innecesaria.
-Espera mi aprobación antes de modificar código.
-Después implementa, ejecuta las validaciones pertinentes y reporta qué quedó
-comprobado y qué requiere prueba manual. No hagas commit.
-```
-
-## 6. Reglas para mantenerlo útil
-
-- Este roadmap es **del producto**, no un registro de comandos de Spec Kit.
-- Una etapa puede requerir varias sesiones o pequeñas implementaciones.
-- El orden puede cambiar por dependencias o resultados de pruebas: registra el motivo si ocurre.
-- Una casilla sólo se marca terminada si hay evidencia de que funciona.
-- No usar datos reales de menores en entornos de prueba ni exponerlos en registros.
+**Documentos relacionados:** [producto](product.md) · [arquitectura](architecture.md) · [decisiones](decisions/)
