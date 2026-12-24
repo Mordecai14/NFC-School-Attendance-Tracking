@@ -1,6 +1,9 @@
-# Aplicación de Asistencia Escolar
+# Plataforma de Seguridad Escolar
 
-Aplicación móvil para registrar la entrada y salida de alumnos mediante pulseras NFC.
+Plataforma para que las escuelas avisen y citen a madres, padres y tutores cuando ocurre un incidente con sus hijos, con foco en la violencia y la prevención del bullying. Tendrá dos aplicaciones:
+
+- **App para escuelas:** incidentes, citatorios y registro de entradas y salidas mediante pulseras NFC. Es la única que existe hoy, y por ahora solo cubre asistencia.
+- **App para papás:** consulta de citatorios, recordatorios y entradas y salidas de sus hijos. Todavía no existe.
 
 ## Tecnologías
 
@@ -28,6 +31,12 @@ Las dependencias adicionales deben incorporarse únicamente cuando sean necesari
 - El registro de asistencias debe funcionar sin conexión.
 - Los eventos de asistencia nunca deben descartarse silenciosamente.
 - Preferir cambios pequeños y fáciles de revisar.
+
+## Datos sensibles
+
+- Tratar los incidentes como datos sensibles de menores: no incluirlos en logs, notificaciones, fixtures ni ejemplos con datos reales.
+- Mantener separados el incidente y el citatorio. El tutor nunca lee el incidente y solo ve lo relativo a su hijo, sin identificar a otros alumnos ([decisión 004](docs/decisions/004-incidentes-y-citatorios-separados.md)).
+- Aplicar los permisos en la base mediante RLS; ocultar datos en la UI no es una medida de protección.
 
 ## Documentación
 
@@ -63,7 +72,7 @@ Antes de considerar terminado un incremento:
 - Para cambios de código o dependencias, ejecutar lint, validación de TypeScript y los tests relevantes; no repetir toda la suite por cada edición intermedia.
 - Para cambios solo documentales, revisar el diff, los enlaces o referencias afectados y el formato; no ejecutar checks de la app sin relación con el cambio.
 - Validar visualmente los cambios de UI; agregar tests enfocados cuando haya lógica relevante. Si no se puede comprobar en dispositivo o emulador, indicarlo.
-- Mantener tests automatizados de las reglas críticas de autorización, aislamiento por escuela, preservación de eventos y sincronización cuando se modifiquen esas capacidades.
+- Mantener tests automatizados de las reglas críticas de autorización, aislamiento por escuela y por tutor, preservación de eventos y sincronización cuando se modifiquen esas capacidades.
 - No exigir suites amplias ni cobertura artificial para cambios triviales. Reportar los checks ejecutados, fallos, validaciones pendientes y desviaciones de alcance; no corregir bugs ajenos sin autorización.
 - Cerrar con un resumen breve: qué funciona ahora, cómo comprobarlo y qué quedó pendiente. No presentar como validado lo que no se ejecutó.
 

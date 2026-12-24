@@ -6,15 +6,22 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
   Keep common development vocabulary in English (feature, bug, schema, query, test, build, commit, etc.); do not translate commands, flags, paths or identifiers.
 
-  Project: mobile app to record student entry/exit using NFC wristbands.
+  Project: school safety platform. Schools record incidents (mainly violence and bullying, also medical) and summon parents or guardians.
+  Apps:
+  - School app (exists, attendance only so far): incidents, summons (citatorios) and student entry/exit using NFC wristbands.
+  - Parent app (does not exist yet): read-only access to summons, reminders and their children's entry/exit, with push notifications and calendar integration.
+  Accounts: one account per school first; individual teacher accounts later.
   Stack: React Native, Expo, TypeScript (strict mode), Supabase (cloud project, fictitious data, no local Docker).
   Conventions:
   - Prefer simple solutions over premature abstractions; no new dependencies without a concrete need.
   - Do not invent product requirements; keep business logic separate from UI.
   - Attendance recording MUST work offline and attendance events MUST NEVER be silently discarded.
+  - Incidents and summons MUST be separate records. Guardians MUST NEVER read incidents and only see data about their own children, without identifying other students (docs/decisions/004-incidentes-y-citatorios-separados.md).
+  - One incident has a type and one or more involved students, all equal (no main student). It produces one summons per involved student, sent to the guardians of all of them, with the same or a different message per student.
+  - Enforce access with RLS in the database; hiding data in the UI is not protection.
   - SQL migrations live in supabase/migrations/. Confirm the target project before any remote change.
   - Project docs: docs/roadmap.md, docs/product.md, docs/architecture.md, docs/decisions/.
-  - Validation: lint, TypeScript check and relevant tests; keep automated tests for authorization, school isolation, event preservation and sync rules.
+  - Validation: lint, TypeScript check and relevant tests; keep automated tests for authorization, school and guardian isolation, event preservation and sync rules.
   - Never commit, push or rewrite Git history unless explicitly requested.
 
 # Per-artifact rules (optional)
