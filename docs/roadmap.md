@@ -44,7 +44,7 @@ flowchart LR
 
 ⭐ Core del producto. Los números identifican capacidades, no el orden: 01–11 conservan su significado anterior y 12–16 son nuevos. Las fases orientan y pueden cambiar; no son sprints.
 
-**Siguiente incremento recomendado:** registrar un incidente con uno o varios alumnos y crear el citatorio de cada uno desde la app escolar, con la cuenta de la escuela y datos ficticios. No quedan decisiones pendientes que lo bloqueen.
+**Siguiente incremento recomendado:** registrar un incidente con uno o varios alumnos y crear el citatorio de cada uno desde la app escolar, con la cuenta de la escuela y datos ficticios. No quedan decisiones pendientes que lo bloqueen. La propuesta está en el change [`add-incident-summons`](../openspec/changes/add-incident-summons/proposal.md) de OpenSpec, aprobada el 23 de diciembre de 2026 y sin implementar.
 
 ## Decisiones
 
