@@ -2,33 +2,68 @@
 
 ## Propósito
 
-Aplicación móvil para registrar la asistencia de alumnos en una escuela mediante pulseras NFC.
+Plataforma de seguridad escolar para que las escuelas, sobre todo públicas, avisen y citen a madres, padres y tutores cuando ocurre un incidente con sus hijos.
 
-La primera aplicación está destinada al personal de la escuela y será utilizada en un dispositivo Android capaz de leer etiquetas NFC.
+El foco principal es la violencia y la prevención del bullying. También cubre incidentes médicos y de otro tipo. El registro de entradas y salidas con pulseras NFC complementa ese propósito.
 
-## Flujo principal
+El [roadmap](roadmap.md) indica qué está construido, qué sigue y qué decisiones están pendientes.
 
-1. El personal de la escuela escanea una pulsera NFC.
-2. La aplicación identifica la pulsera.
-3. Se muestra el alumno asociado.
-4. El personal registra una entrada o salida.
-5. La aplicación proporciona confirmación visual, sonora y háptica.
-6. El evento se almacena.
-7. Si el dispositivo está offline, el evento deberá sincronizarse posteriormente.
+## Aplicaciones
 
-## Alcance del MVP
+| | App para escuelas | App para papás |
+|---|---|---|
+| **Usuarios** | Personal escolar | Madres, padres y tutores |
+| **Permite** | Registrar incidentes, enviar citatorios y registrar entradas y salidas | Recibir citatorios y recordatorios, y consultar entradas y salidas de sus hijos |
+| **Dispositivo** | Android con NFC para leer pulseras | Por definir |
 
-El MVP debe permitir:
+La app para papás es de consulta: no registra asistencia, no crea incidentes ni modifica datos escolares.
 
-- registrar alumnos;
-- asignar una pulsera NFC a un alumno;
-- leer pulseras NFC desde Android;
-- registrar eventos de entrada;
-- registrar eventos de salida;
+## Flujos principales
+
+### Incidente y citatorio
+
+1. El personal registra un incidente, elige su tipo y selecciona a uno o varios alumnos.
+2. Prepara el citatorio con motivo, fecha, hora y lugar. Puede usar el mismo mensaje para todos o uno distinto por alumno.
+3. Se envía a los tutores de todos los alumnos involucrados, que reciben una notificación.
+4. Cada tutor consulta en su app el citatorio de su hijo.
+5. Puede agregar la cita a su calendario o crear un recordatorio.
+
+**Ejemplo:** una pelea involucra a tres alumnos. La escuela registra un solo incidente, selecciona a los tres y se envía un citatorio a los tutores de cada uno. No importa a quién se seleccionó primero: los tres son involucrados por igual.
+
+### Entrada y salida
+
+1. El personal elige entrada o salida y escanea una pulsera NFC.
+2. La aplicación identifica la pulsera y muestra el alumno asociado.
+3. El movimiento se registra con confirmación visual, sonora y háptica.
+4. Si el dispositivo está offline, el evento deberá sincronizarse posteriormente.
+5. El tutor puede consultar el movimiento cuando llega al servidor.
+
+## Alcance de la primera versión
+
+**App para escuelas**
+
+- registrar incidentes de violencia física, bullying o acoso, médicos o de otro tipo, con uno o varios alumnos;
+- enviar citatorios a los tutores de todos los alumnos involucrados;
+- registrar alumnos y asignarles una pulsera NFC;
+- registrar entradas y salidas con NFC, o manualmente cuando falla la lectura;
 - evitar escaneos duplicados accidentales y aplicar la regla de asistencia diaria;
-- registrar entradas y salidas manualmente cuando falla la lectura NFC;
-- operar sin conexión a Internet durante la jornada escolar;
-- sincronizar automáticamente asistencias pendientes cuando vuelva la conexión.
+- registrar asistencia sin conexión y sincronizarla cuando vuelva internet.
+
+**App para papás**
+
+- ver únicamente la información de los hijos vinculados;
+- recibir citatorios y recordatorios como notificación;
+- agregar citas al calendario y a recordatorios;
+- consultar entradas y salidas.
+
+## Cuentas y acceso
+
+| Etapa | Cuentas de la escuela | Qué se puede saber |
+|---|---|---|
+| **Primero** | Una cuenta por escuela | Qué escuela realizó cada acción, no qué persona |
+| **Más adelante** | La cuenta de la escuela y una por maestro | Qué maestro realizó cada acción |
+
+Los tutores tienen su propio acceso y solo ven a sus hijos. Los alumnos no son usuarios autenticados de la aplicación.
 
 ## Regla de asistencia diaria
 
@@ -54,26 +89,30 @@ El detalle está en [la decisión 003](decisions/003-registro-manual-asistencia.
 
 ## Modelo de dominio
 
-Una pulsera pertenece a un alumno.
+- Un alumno pertenece a una escuela y puede tener varios tutores.
+- Un tutor puede vincularse con varios alumnos, incluso de distintas escuelas.
+- Una pulsera pertenece a un alumno y sirve para identificarlo.
+- Un incidente tiene un tipo y uno o varios alumnos involucrados, sin uno principal.
+- Un citatorio se dirige a los tutores de un solo alumno y puede originarse en un incidente. Un incidente con varios alumnos origina un citatorio por cada uno.
 
-Un alumno no es un usuario autenticado de la aplicación.
-
-La pulsera identifica al alumno, que pertenece a una escuela y puede tener varios tutores. Un tutor puede vincularse con varios alumnos. En el acceso escolar previsto, quien se autentica es el personal con una cuenta compartida por escuela, no el tutor ni el alumno. El [roadmap](roadmap.md) resume las capacidades y sus pendientes; el acceso para tutores sigue fuera del MVP inicial.
+Los incidentes y citatorios todavía no existen en el schema; su detalle se definirá al implementarlos.
 
 ## Restricciones importantes del producto
 
+- Los datos de incidentes son sensibles: cada escuela accede solo a los suyos y cada tutor solo a lo relativo a sus hijos.
+- Si un incidente involucra a varios alumnos, el tutor no ve la identidad de los demás ([decisión 004](decisions/004-incidentes-y-citatorios-separados.md)).
+- Una notificación puede tardar o no llegar. En una emergencia, la app no sustituye la llamada telefónica ni a los servicios de emergencia.
+- No se usan datos reales de menores hasta definir privacidad y retención.
 - Los eventos de asistencia son registros históricos y no deben sobrescribirse.
-- El funcionamiento offline es un requisito central.
-- La pérdida temporal de conexión no debe impedir registrar asistencias.
+- El registro de asistencias debe funcionar sin conexión; la pérdida temporal de internet no debe impedirlo.
 - La prevención de duplicados no debe depender exclusivamente del cliente.
-- La aplicación utilizada por la escuela tiene prioridad sobre la aplicación para tutores.
 
-## Fuera del alcance inicial del MVP
+## Fuera del alcance inicial
 
+- cuentas individuales para maestros, previstas para más adelante;
 - panel administrativo complejo;
 - API backend propia;
 - microservicios;
 - Redis;
 - Kubernetes;
-- infraestructura compleja;
-- implementación de la aplicación para tutores.
+- infraestructura compleja.
